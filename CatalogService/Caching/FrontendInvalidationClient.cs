@@ -17,10 +17,7 @@ public sealed class FrontendInvalidationClient(
         return true;
     }
 
-    internal async Task CompleteAsync(int bookId, Guid operationId)
-    {
-        await SendAsync("complete", bookId, operationId);
-    }
+    internal Task<bool> CompleteAsync(int bookId, Guid operationId) => SendAsync("complete", bookId, operationId);
 
     private async Task<bool> SendAsync(string action, int bookId, Guid operationId)
     {
