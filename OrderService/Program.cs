@@ -3,6 +3,8 @@ using OrderService.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// The controller logs operations; suppress duplicate HTTP client traces.
+builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
@@ -12,7 +14,7 @@ builder.Services.AddHttpClient("catalog", client =>
 {
     var catalogUrl = builder.Configuration[
         "CatalogService:BaseUrl"]
-        ?? "http://catalog-service:8080/";
+        ?? "http://localhost:5183/";
 
     client.BaseAddress = new Uri(catalogUrl);
     client.Timeout = TimeSpan.FromSeconds(5);

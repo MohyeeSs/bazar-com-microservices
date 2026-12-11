@@ -1,6 +1,21 @@
 @CatalogService_HostAddress = http://localhost:5183
 
-GET {{CatalogService_HostAddress}}/weatherforecast/
+### Search by topic (run Catalog with its local http profile)
+GET {{CatalogService_HostAddress}}/search/distributed%20systems
 Accept: application/json
 
-###
+### Read book information
+GET {{CatalogService_HostAddress}}/info/2
+Accept: application/json
+
+### Set the price
+PUT {{CatalogService_HostAddress}}/update/2
+Content-Type: application/json
+
+{"price":55}
+
+### Increase stock
+PUT {{CatalogService_HostAddress}}/update/2
+Content-Type: application/json
+
+{"quantityChange":2}

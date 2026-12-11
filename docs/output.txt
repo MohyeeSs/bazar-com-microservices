@@ -1,0 +1,323 @@
+Bazar.com Lab 1 execution evidence
+=================================
+
+Docker Desktop runtime verification (2026-12-11)
+------------------------------------------------
+The existing Compose stack ran through Ubuntu WSL on a Linux Docker engine.
+Host requests used port 5001. Catalog update requests used a disposable
+curl container on the Compose network. Compose configuration validation
+completed without errors.
+
+$ docker compose version
+Docker Compose version v5.8.1
+$ docker info --format {{.OSType}}
+linux
+$ docker compose -p bazar-com-microservices -f /mnt/c/all/bazar-com-microservices/docker-compose.yml ps
+NAME             IMAGE                                      COMMAND                  SERVICE            CREATED         STATUS         PORTS
+bazar-catalog    bazar-com-microservices-catalog-service    "dotnet CatalogServi…"   catalog-service    4 minutes ago   Up 4 minutes   8080/tcp
+bazar-frontend   bazar-com-microservices-frontend-service   "dotnet FrontendServ…"   frontend-service   4 minutes ago   Up 4 minutes   0.0.0.0:5001->8080/tcp, [::]:5001->8080/tcp
+bazar-order      bazar-com-microservices-order-service      "dotnet OrderService…"   order-service      4 minutes ago   Up 4 minutes   8080/tcp
+Container IDs and mounts before recreation
+bazar-catalog: e70ccfa01a23 | linux | volumes [('bazar-com-microservices_catalog-data', '/app/Data')]
+bazar-order: 901a8db53d23 | linux | volumes [('bazar-com-microservices_order-data', '/app/Data')]
+bazar-frontend: 4186e869b225 | linux | volumes []
+$ docker exec bazar-frontend getent hosts catalog-service order-service
+172.18.0.2      catalog-service
+172.18.0.3      order-service
+$ docker exec bazar-order getent hosts catalog-service
+172.18.0.2      catalog-service
+Initial database snapshot: 4 books, 0 orders
+
+Docker API requests
+GET http://localhost:5001/search/distributed%20systems -> 200 [{"id":1,"title":"How to get a good grade in DOS in 40 minutes a day"},{"id":2,"title":"RPCs for Noobs"}]
+GET http://localhost:5001/search/undergraduate%20school -> 200 [{"id":3,"title":"Xen and the Art of Surviving Undergraduate School"},{"id":4,"title":"Cooking for the Impatient Undergrad"}]
+GET http://localhost:5001/info/2 -> 200 {"title":"RPCs for Noobs","quantity":5,"price":50}
+GET http://localhost:5001/info/3 -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":10,"price":60}
+POST http://localhost:5001/purchase/2 -> 200 {"orderId":1,"bookId":2,"title":"RPCs for Noobs","price":50,"status":"Completed"}
+GET http://localhost:5001/info/2 -> 200 {"title":"RPCs for Noobs","quantity":4,"price":50}
+PUT http://catalog-service:8080/update/2 {"price":55} -> 200 {"title":"RPCs for Noobs","quantity":4,"price":55}
+PUT http://catalog-service:8080/update/2 {"quantityChange":2} -> 200 {"title":"RPCs for Noobs","quantity":6,"price":55}
+GET http://localhost:5001/info/2 -> 200 {"title":"RPCs for Noobs","quantity":6,"price":55}
+GET http://localhost:5001/info/999 -> 404 {"error":"Book not found."}
+
+Eight concurrent requests to buy the last copy
+PUT http://catalog-service:8080/update/3 {"quantityChange":-9} -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":1,"price":60}
+POST http://localhost:5001/purchase/3 #1 -> 409 {"orderId":5,"error":"Insufficient stock."}
+POST http://localhost:5001/purchase/3 #2 -> 200 {"orderId":2,"bookId":3,"title":"Xen and the Art of Surviving Undergraduate School","price":60,"status":"Completed"}
+POST http://localhost:5001/purchase/3 #3 -> 409 {"orderId":6,"error":"Insufficient stock."}
+POST http://localhost:5001/purchase/3 #4 -> 409 {"error":"Book is out of stock."}
+POST http://localhost:5001/purchase/3 #5 -> 409 {"error":"Book is out of stock."}
+POST http://localhost:5001/purchase/3 #6 -> 409 {"orderId":4,"error":"Insufficient stock."}
+POST http://localhost:5001/purchase/3 #7 -> 409 {"error":"Book is out of stock."}
+POST http://localhost:5001/purchase/3 #8 -> 409 {"orderId":3,"error":"Insufficient stock."}
+Concurrent status counts: {200: 1, 409: 7}
+GET http://localhost:5001/info/3 -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":0,"price":60}
+POST http://localhost:5001/purchase/3 -> 409 {"error":"Book is out of stock."}
+PUT http://catalog-service:8080/update/3 {"quantityChange":-1} -> 409 {"error":"Insufficient stock."}
+GET http://localhost:5001/info/3 -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":0,"price":60}
+
+Selected Docker operation logs before container recreation
+----------------------------------------------------------
+$ docker compose -p bazar-com-microservices -f /mnt/c/all/bazar-com-microservices/docker-compose.yml logs --no-color --since 2026-12-11T14:19:41Z catalog-service order-service frontend-service
+bazar-order  |       Received purchase request for book 2
+bazar-order  |       Requesting information for book 2 from Catalog
+bazar-order  |       Requesting stock decrement for book 2 from Catalog for order 1
+bazar-order  |       bought book RPCs for Noobs
+bazar-order  |       bought book Xen and the Art of Surviving Undergraduate School
+bazar-order  |       Purchase rejected: book 3 is out of stock
+bazar-order  |       Order 3 rejected: insufficient stock for book 3
+bazar-frontend  |       Received search request for distributed systems
+bazar-frontend  |       Returning HTTP 200 for /search/distributed%20systems: [{"id":1,"title":"How to get a good grade in DOS in 40 minutes a day"},{"id":2,"title":"RPCs for Noobs"}]
+bazar-frontend  |       Received search request for undergraduate school
+bazar-frontend  |       Returning HTTP 200 for /search/undergraduate%20school: [{"id":3,"title":"Xen and the Art of Surviving Undergraduate School"},{"id":4,"title":"Cooking for the Impatient Undergrad"}]
+bazar-frontend  |       Received information request for book 2
+bazar-frontend  |       Received purchase request for book 2
+bazar-frontend  |       Returning HTTP 200 for /purchase/2: {"orderId":1,"bookId":2,"title":"RPCs for Noobs","price":50,"status":"Completed"}
+bazar-frontend  |       Returning HTTP 404 for /info/999: {"error":"Book not found."}
+bazar-frontend  |       Returning HTTP 409 for /purchase/3: {"orderId":3,"error":"Insufficient stock."}
+bazar-catalog   |       Searching for books on distributed systems
+bazar-catalog   |       Search for distributed systems matched 2 books: [1: How to get a good grade in DOS in 40 minutes a day, 2: RPCs for Noobs]
+bazar-catalog   |       Searching for books on undergraduate school
+bazar-catalog   |       Search for undergraduate school matched 2 books: [3: Xen and the Art of Surviving Undergraduate School, 4: Cooking for the Impatient Undergrad]
+bazar-catalog   |       Reading information for book 2
+bazar-catalog   |       Changed inventory for book 2 by -1; new quantity 4
+bazar-catalog   |       Updated price for book 2 to 55
+bazar-catalog   |       Changed inventory for book 2 by 2; new quantity 6
+bazar-catalog   |       Book 999 was not found
+bazar-catalog   |       Changed inventory for book 3 by -1; new quantity 0
+bazar-catalog   |       Cannot change inventory for book 3 by -1: insufficient stock
+
+The database snapshots used docker cp to stream catalog.db and orders.db
+from /app/Data and then read them in memory. No live database was edited
+directly. The verification compared every saved row across recreation.
+
+SQLite state before container recreation
+Catalog: 4 rows, (id, quantity, price): [(1, 10, 40.0), (2, 6, 55.0), (3, 0, 60.0), (4, 10, 45.0)]
+Order: 6 rows; demonstration rows (id, book_id, status): [[1, 2, 'Completed'], [2, 3, 'Completed'], [3, 3, 'Rejected'], [4, 3, 'Rejected'], [5, 3, 'Rejected'], [6, 3, 'Rejected']]
+
+Recreate containers with the existing named volumes
+$ docker compose -p bazar-com-microservices -f /mnt/c/all/bazar-com-microservices/docker-compose.yml up -d --force-recreate --no-build
+$ docker compose -p bazar-com-microservices -f /mnt/c/all/bazar-com-microservices/docker-compose.yml ps
+NAME             IMAGE                                      COMMAND                  SERVICE            CREATED         STATUS         PORTS
+bazar-catalog    bazar-com-microservices-catalog-service    "dotnet CatalogServi…"   catalog-service    5 seconds ago   Up 2 seconds   8080/tcp
+bazar-frontend   bazar-com-microservices-frontend-service   "dotnet FrontendServ…"   frontend-service   3 seconds ago   Up 1 second    0.0.0.0:5001->8080/tcp, [::]:5001->8080/tcp
+bazar-order      bazar-com-microservices-order-service      "dotnet OrderService…"   order-service      4 seconds ago   Up 1 second    8080/tcp
+Container IDs and mounts after recreation
+bazar-catalog: 646d0e228b02 | linux | volumes [('bazar-com-microservices_catalog-data', '/app/Data')]
+bazar-order: 1eed5f0f1cd2 | linux | volumes [('bazar-com-microservices_order-data', '/app/Data')]
+bazar-frontend: c5ecdc8c6151 | linux | volumes []
+GET http://localhost:5001/info/2 -> 200 {"title":"RPCs for Noobs","quantity":6,"price":55}
+GET http://localhost:5001/info/3 -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":0,"price":60}
+
+SQLite state after container recreation
+Catalog: 4 rows, (id, quantity, price): [(1, 10, 40.0), (2, 6, 55.0), (3, 0, 60.0), (4, 10, 45.0)]
+Order: 6 rows; demonstration rows (id, book_id, status): [[1, 2, 'Completed'], [2, 3, 'Completed'], [3, 3, 'Rejected'], [4, 3, 'Rejected'], [5, 3, 'Rejected'], [6, 3, 'Rejected']]
+Both SQLite integrity checks returned ok. All Catalog and Order rows matched their pre-recreation values.
+$ docker exec bazar-frontend getent hosts catalog-service order-service
+172.18.0.2      catalog-service
+172.18.0.3      order-service
+
+Restore demonstration catalog changes
+PUT http://catalog-service:8080/update/2 {"price":50,"quantityChange":-1} -> 200 {"title":"RPCs for Noobs","quantity":5,"price":50}
+GET http://localhost:5001/info/2 -> 200 {"title":"RPCs for Noobs","quantity":5,"price":50}
+PUT http://catalog-service:8080/update/3 {"quantityChange":10} -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":10,"price":60}
+GET http://localhost:5001/info/3 -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":10,"price":60}
+$ docker compose -p bazar-com-microservices -f /mnt/c/all/bazar-com-microservices/docker-compose.yml ps
+NAME             IMAGE                                      COMMAND                  SERVICE            CREATED          STATUS         PORTS
+bazar-catalog    bazar-com-microservices-catalog-service    "dotnet CatalogServi…"   catalog-service    11 seconds ago   Up 7 seconds   8080/tcp
+bazar-frontend   bazar-com-microservices-frontend-service   "dotnet FrontendServ…"   frontend-service   9 seconds ago    Up 6 seconds   0.0.0.0:5001->8080/tcp, [::]:5001->8080/tcp
+bazar-order      bazar-com-microservices-order-service      "dotnet OrderService…"   order-service      10 seconds ago   Up 7 seconds   8080/tcp
+Docker verification completed.
+
+The original catalog quantities and prices were restored after verification.
+The two completed and four rejected demonstration orders remain in Order.
+Both volumes were retained and all three containers were left running.
+
+Final availability recheck
+--------------------------
+Docker Desktop was stopped when the final host check began. After restarting
+Docker Desktop and starting the same three container IDs, the host API
+responded again on port 5001.
+
+bazar-frontend c5ecdc8c6151 Up Less than a second 0.0.0.0:5001->8080/tcp, [::]:5001->8080/tcp
+bazar-order 1eed5f0f1cd2 Up 1 second 8080/tcp
+bazar-catalog 646d0e228b02 Up 2 seconds 8080/tcp
+GET http://localhost:5001/info/2 -> 200 {"title":"RPCs for Noobs","quantity":5,"price":50}
+
+Earlier local .NET 10 verification
+---------------------------------
+The services ran on their local HTTP ports against disposable SQLite files.
+The Catalog write-lock check held a SQLite write lock until the purchase
+returned. Catalog finished the decrement after the lock was released.
+Two additional last-copy runs also produced one HTTP 200, seven HTTP 409s,
+and a final stock of zero.
+
+$ dotnet build Bazar.slnx --no-restore --nologo
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Local .NET processes listening: {"CatalogService": {"pid": 27176, "port": 5183}, "OrderService": {"pid": 4288, "port": 5216}, "FrontendService": {"pid": 5492, "port": 5121}}
+
+Search, information, successful purchase, and updates
+GET http://localhost:5121/search/distributed%20systems -> 200 [{"id":1,"title":"How to get a good grade in DOS in 40 minutes a day"},{"id":2,"title":"RPCs for Noobs"}]
+GET http://localhost:5121/search/undergraduate%20school -> 200 [{"id":3,"title":"Xen and the Art of Surviving Undergraduate School"},{"id":4,"title":"Cooking for the Impatient Undergrad"}]
+GET http://localhost:5121/info/2 -> 200 {"title":"RPCs for Noobs","quantity":5,"price":50}
+POST http://localhost:5121/purchase/2 -> 200 {"orderId":1,"bookId":2,"title":"RPCs for Noobs","price":50,"status":"Completed"}
+GET http://localhost:5121/info/2 -> 200 {"title":"RPCs for Noobs","quantity":4,"price":50}
+PUT http://localhost:5183/update/2 {"price":55} -> 200 {"title":"RPCs for Noobs","quantity":4,"price":55}
+PUT http://localhost:5183/update/2 {"quantityChange":2} -> 200 {"title":"RPCs for Noobs","quantity":6,"price":55}
+GET http://localhost:5121/info/2 -> 200 {"title":"RPCs for Noobs","quantity":6,"price":55}
+GET http://localhost:5121/info/999 -> 404 {"error":"Book not found."}
+POST http://localhost:5121/purchase/999 -> 404 {"error":"Book not found."}
+PUT http://localhost:5183/update/999 {"quantityChange":-1} -> 404 {"error":"Book not found."}
+
+Insufficient stock and concurrent purchases
+PUT http://localhost:5183/update/3 {"quantityChange":-9} -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":1,"price":60}
+Concurrent POST /purchase/3 #1 -> 409 {"orderId":7,"error":"Insufficient stock."}
+Concurrent POST /purchase/3 #2 -> 409 {"orderId":8,"error":"Insufficient stock."}
+Concurrent POST /purchase/3 #3 -> 409 {"orderId":6,"error":"Insufficient stock."}
+Concurrent POST /purchase/3 #4 -> 409 {"orderId":9,"error":"Insufficient stock."}
+Concurrent POST /purchase/3 #5 -> 409 {"orderId":3,"error":"Insufficient stock."}
+Concurrent POST /purchase/3 #6 -> 409 {"orderId":4,"error":"Insufficient stock."}
+Concurrent POST /purchase/3 #7 -> 409 {"orderId":5,"error":"Insufficient stock."}
+Concurrent POST /purchase/3 #8 -> 200 {"orderId":2,"bookId":3,"title":"Xen and the Art of Surviving Undergraduate School","price":60,"status":"Completed"}
+Concurrent status counts: {200: 1, 409: 7}
+GET http://localhost:5121/info/3 -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":0,"price":60}
+POST http://localhost:5121/purchase/3 -> 409 {"error":"Book is out of stock."}
+PUT http://localhost:5183/update/3 {"quantityChange":-1} -> 409 {"error":"Insufficient stock."}
+PUT http://localhost:5183/update/3 {"price":999,"quantityChange":-1} -> 409 {"error":"Insufficient stock."}
+GET http://localhost:5121/info/3 -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":0,"price":60}
+
+Unconfirmed purchase during Catalog database write lock
+POST http://localhost:5121/purchase/4 -> 502 {"orderId":10,"status":"Pending","error":"Purchase result could not be confirmed."}
+GET http://localhost:5121/info/4 -> 200 {"title":"Cooking for the Impatient Undergrad","quantity":9,"price":45}
+
+Persistence across a .NET process restart
+Database paths relative to disposable content root: CatalogService/Data/catalog.db OrderService/Data/orders.db
+Order rows before restart (id, book_id, status): [[1, 2, "Completed"], [2, 3, "Completed"], [3, 3, "Rejected"], [4, 3, "Rejected"], [5, 3, "Rejected"], [6, 3, "Rejected"], [7, 3, "Rejected"], [8, 3, "Rejected"], [9, 3, "Rejected"], [10, 4, "Pending"]]
+GET http://localhost:5121/info/2 -> 200 {"title":"RPCs for Noobs","quantity":6,"price":55}
+GET http://localhost:5121/info/3 -> 200 {"title":"Xen and the Art of Surviving Undergraduate School","quantity":0,"price":60}
+GET http://localhost:5121/info/4 -> 200 {"title":"Cooking for the Impatient Undergrad","quantity":9,"price":45}
+Order rows after restart (id, book_id, status): [[1, 2, "Completed"], [2, 3, "Completed"], [3, 3, "Rejected"], [4, 3, "Rejected"], [5, 3, "Rejected"], [6, 3, "Rejected"], [7, 3, "Rejected"], [8, 3, "Rejected"], [9, 3, "Rejected"], [10, 4, "Pending"]]
+
+Frontend transport error with Order stopped
+POST http://localhost:5121/purchase/2 -> 503 {"error":"Order service unavailable."}
+
+Selected console messages from the same run (duplicates omitted)
+----------------------------------------------------------------
+[CatalogService]
+Reading information for book 2
+Searching for books on distributed systems
+Search for distributed systems matched 2 books: [1: How to get a good grade in DOS in 40 minutes a day, 2: RPCs for Noobs]
+Searching for books on undergraduate school
+Search for undergraduate school matched 2 books: [3: Xen and the Art of Surviving Undergraduate School, 4: Cooking for the Impatient Undergrad]
+Changed inventory for book 2 by -1; new quantity 4
+Updated price for book 2 to 55
+Changed inventory for book 2 by 2; new quantity 6
+Book 999 was not found
+Cannot update book 999: book not found
+Changed inventory for book 3 by -9; new quantity 1
+Changed inventory for book 3 by -1; new quantity 0
+Cannot change inventory for book 3 by -1: insufficient stock
+Changed inventory for book 4 by -1; new quantity 9
+
+[OrderService]
+Received purchase request for book 2
+Requesting information for book 2 from Catalog
+Requesting stock decrement for book 2 from Catalog for order 1
+bought book RPCs for Noobs
+Order 3 rejected: insufficient stock for book 3
+Order 4 rejected: insufficient stock for book 3
+Order 5 rejected: insufficient stock for book 3
+bought book Xen and the Art of Surviving Undergraduate School
+Order 6 rejected: insufficient stock for book 3
+Order 7 rejected: insufficient stock for book 3
+Order 8 rejected: insufficient stock for book 3
+Order 9 rejected: insufficient stock for book 3
+Purchase rejected: book 3 is out of stock
+Order 10 is pending: stock update for book 4 could not be confirmed: The request was canceled due to the configured HttpClient.Timeout of 5 seconds elapsing.
+
+[FrontendService]
+Received information request for book 2
+Returning HTTP 200 for /info/2: {"title":"RPCs for Noobs","quantity":5,"price":50}
+Received search request for distributed systems
+Returning HTTP 200 for /search/distributed%20systems: [{"id":1,"title":"How to get a good grade in DOS in 40 minutes a day"},{"id":2,"title":"RPCs for Noobs"}]
+Received search request for undergraduate school
+Returning HTTP 200 for /search/undergraduate%20school: [{"id":3,"title":"Xen and the Art of Surviving Undergraduate School"},{"id":4,"title":"Cooking for the Impatient Undergrad"}]
+Received purchase request for book 2
+Returning HTTP 200 for /purchase/2: {"orderId":1,"bookId":2,"title":"RPCs for Noobs","price":50,"status":"Completed"}
+Returning HTTP 200 for /info/2: {"title":"RPCs for Noobs","quantity":4,"price":50}
+Returning HTTP 200 for /info/2: {"title":"RPCs for Noobs","quantity":6,"price":55}
+Returning HTTP 409 for /purchase/3: {"orderId":3,"error":"Insufficient stock."}
+Returning HTTP 409 for /purchase/3: {"orderId":4,"error":"Insufficient stock."}
+Returning HTTP 409 for /purchase/3: {"orderId":5,"error":"Insufficient stock."}
+Returning HTTP 409 for /purchase/3: {"orderId":6,"error":"Insufficient stock."}
+Returning HTTP 409 for /purchase/3: {"orderId":7,"error":"Insufficient stock."}
+Returning HTTP 409 for /purchase/3: {"orderId":8,"error":"Insufficient stock."}
+Returning HTTP 409 for /purchase/3: {"orderId":9,"error":"Insufficient stock."}
+Returning HTTP 409 for /purchase/3: {"error":"Book is out of stock."}
+Returning HTTP 502 for /purchase/4: {"orderId":10,"status":"Pending","error":"Purchase result could not be confirmed."}
+Could not send purchase for book 2 to Order: No connection could be made because the target machine actively refused it. (localhost:5216)
+
+Docker Compose replay (commands to run on a Linux-container Docker host)
+------------------------------------------------------------------------
+Run from the repository root in Bash. Use a fresh project name to obtain
+disposable volumes. Port 5001 and the configured container names must be free.
+Wait for all three services to report "Now listening" before the HTTP requests.
+
+project=bazar-lab1-demo
+frontend=http://localhost:5001
+catalog=http://catalog-service:8080
+network="$project"_default
+order_volume="$project"_order-data
+
+docker info --format '{{.OSType}}'
+docker compose -p "$project" config
+docker compose -p "$project" up --build -d
+docker compose -p "$project" ps
+docker compose -p "$project" logs --tail=25 catalog-service order-service frontend-service
+
+# Catalog is reachable to this disposable HTTP client on the Compose network.
+catalog_put() {
+  docker run --rm --network "$network" curlimages/curl \
+    -i -X PUT -H 'Content-Type: application/json' -d "$2" "$catalog/update/$1"
+}
+
+curl -i "$frontend/search/distributed%20systems"
+curl -i "$frontend/search/undergraduate%20school"
+curl -i "$frontend/info/2"
+curl -i -X POST "$frontend/purchase/2"
+curl -i "$frontend/info/2"
+catalog_put 2 '{"price":55}'
+catalog_put 2 '{"quantityChange":2}'
+curl -i "$frontend/info/2"
+
+# The fresh seed starts book 3 at ten copies. Leave one for eight buyers.
+catalog_put 3 '{"quantityChange":-9}'
+for n in 1 2 3 4 5 6 7 8; do
+  (
+    response=$(curl -sS -w ' HTTP %{http_code}' -X POST "$frontend/purchase/3")
+    printf '%s\n' "$response"
+  ) &
+done
+wait
+curl -i "$frontend/info/3"
+curl -i -X POST "$frontend/purchase/3"
+docker compose -p "$project" logs --no-color catalog-service order-service frontend-service
+
+# Read the saved order records through a read-only mount before and after recreation.
+order_rows() {
+  docker run --rm -v "$order_volume:/data:ro" python:3-slim \
+    python -c 'import sqlite3; connection = sqlite3.connect("file:/data/orders.db?mode=ro", uri=True); print(connection.execute("SELECT Id, BookId, Status FROM Orders ORDER BY Id").fetchall())'
+}
+order_rows
+docker compose -p "$project" up -d --force-recreate
+docker compose -p "$project" ps
+# Wait for startup again, then compare with the values recorded before recreation.
+curl -i "$frontend/info/2"
+curl -i "$frontend/info/3"
+order_rows
+docker compose -p "$project" down
+
+Plain down retains the demonstration volumes.

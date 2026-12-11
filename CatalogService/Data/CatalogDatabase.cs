@@ -7,11 +7,12 @@ public class CatalogDatabase
     private readonly string _connectionString;
     public CatalogDatabase(IWebHostEnvironment environment)
     {
-        var dataDirectory = Path.Combine(environment.ContentRootPath,"Data");
+        // Compose mounts this directory on Catalog's own data volume.
+        var dataDirectory = Path.Combine(environment.ContentRootPath, "Data");
 
         Directory.CreateDirectory(dataDirectory);
 
-        var databasePath = Path.Combine(dataDirectory,"catalog.db");
+        var databasePath = Path.Combine(dataDirectory, "catalog.db");
 
         _connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
 
@@ -37,6 +38,7 @@ public class CatalogDatabase
 
         await createTableCommand.ExecuteNonQueryAsync();
 
+        // Seed missing IDs while preserving existing prices and stock on restart.
         var seedCommand = connection.CreateCommand();
 
         seedCommand.CommandText = """
@@ -53,7 +55,16 @@ public class CatalogDatabase
                     'undergraduate school', 10, 60),
 
                 (4, 'Cooking for the Impatient Undergrad',
-                    'undergraduate school', 10, 45);
+                    'undergraduate school', 10, 45),
+
+                (5, 'How to finish Project 3 on time',
+                    'distributed systems', 10, 45),
+
+                (6, 'Why theory classes are so hard',
+                    'undergraduate school', 10, 50),
+
+                (7, 'Spring in the Pioneer Valley',
+                    'undergraduate school', 10, 35);
             """;
 
         await seedCommand.ExecuteNonQueryAsync();

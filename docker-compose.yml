@@ -7,6 +7,7 @@ services:
     container_name: bazar-catalog
     environment:
       ASPNETCORE_URLS: http://+:8080
+      FrontendService__BaseUrl: http://frontend-service:8080/
     volumes:
       - catalog-data:/app/Data
     expose:
@@ -37,11 +38,13 @@ services:
       CatalogService__BaseUrl: http://catalog-service:8080/
       OrderService__BaseUrl: http://order-service:8080/
     ports:
+      # Publish the frontend API to the host; the other services use Compose DNS.
       - "5001:8080"
     depends_on:
       - catalog-service
       - order-service
 
+# Keep each database when its service container is recreated.
 volumes:
   catalog-data:
   order-data:

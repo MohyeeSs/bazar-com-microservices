@@ -1,6 +1,9 @@
 @OrderService_HostAddress = http://localhost:5216
 
-GET {{OrderService_HostAddress}}/weatherforecast/
+### Buy one copy (run Order and Catalog with their local http profiles)
+POST {{OrderService_HostAddress}}/purchase/2
 Accept: application/json
 
-###
+### Try to buy an unknown book
+POST {{OrderService_HostAddress}}/purchase/999
+Accept: application/json

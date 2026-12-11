@@ -1,6 +1,22 @@
+# Use http://localhost:5001 for Docker Compose instead of the local http profile.
 @FrontendService_HostAddress = http://localhost:5121
 
-GET {{FrontendService_HostAddress}}/weatherforecast/
+### Find distributed systems books
+GET {{FrontendService_HostAddress}}/search/distributed%20systems
 Accept: application/json
 
-###
+### Find undergraduate school books
+GET {{FrontendService_HostAddress}}/search/undergraduate%20school
+Accept: application/json
+
+### Read book information
+GET {{FrontendService_HostAddress}}/info/2
+Accept: application/json
+
+### Buy one copy
+POST {{FrontendService_HostAddress}}/purchase/2
+Accept: application/json
+
+### Check the remaining inventory
+GET {{FrontendService_HostAddress}}/info/2
+Accept: application/json
