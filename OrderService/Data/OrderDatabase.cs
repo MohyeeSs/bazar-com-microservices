@@ -8,6 +8,7 @@ public class OrderDatabase
     private readonly string _connectionString;
     public OrderDatabase(IWebHostEnvironment environment)
     {
+        // Compose mounts this directory separately from Catalog's database.
         var directory = Path.Combine(environment.ContentRootPath, "Data");
 
         Directory.CreateDirectory(directory);
@@ -22,6 +23,7 @@ public class OrderDatabase
 
     public async Task InitializeAsync()
     {
+        // Initialization keeps existing orders across process and container restarts.
         await using var connection = new SqliteConnection(_connectionString);
 
         await connection.OpenAsync();
@@ -60,13 +62,13 @@ public class OrderDatabase
 
         command.Parameters.AddWithValue("$bookId", bookId);
         command.Parameters.AddWithValue("$title", title);
-        command.Parameters.AddWithValue("$price", price);  
+        command.Parameters.AddWithValue("$price", price);
         command.Parameters.AddWithValue(
-
             "$date", DateTime.UtcNow.ToString("O"));
 
         await command.ExecuteNonQueryAsync();
 
+        // This value belongs to the connection that inserted the row.
         command.CommandText = "SELECT last_insert_rowid();";
         command.Parameters.Clear();
 
@@ -90,6 +92,7 @@ public class OrderDatabase
         command.Parameters.AddWithValue("$status", status);
         command.Parameters.AddWithValue("$id", orderId);
 
-        await command.ExecuteNonQueryAsync();
+        if (await command.ExecuteNonQueryAsync() != 1)
+            throw new InvalidOperationException($"Order {orderId} was not found when saving status {status}.");
     }
 }
