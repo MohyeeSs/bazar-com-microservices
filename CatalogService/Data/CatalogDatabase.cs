@@ -1,18 +1,18 @@
+using CatalogService.Replication;
 using Microsoft.Data.Sqlite;
 
 namespace CatalogService.Data;
 
-public class CatalogDatabase
+public partial class CatalogDatabase
 {
     private readonly string _connectionString;
-    public CatalogDatabase(IWebHostEnvironment environment)
+    private readonly CatalogReplicaOptions _replica;
+    public CatalogDatabase(IWebHostEnvironment environment, CatalogReplicaOptions replica)
     {
+        _replica = replica;
         // Compose mounts this directory on Catalog's own data volume.
-        var dataDirectory = Path.Combine(environment.ContentRootPath, "Data");
-
-        Directory.CreateDirectory(dataDirectory);
-
-        var databasePath = Path.Combine(dataDirectory, "catalog.db");
+        var databasePath = Path.GetFullPath(replica.DatabasePath ?? "Data/catalog.db", environment.ContentRootPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(databasePath)!);
 
         _connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
 
@@ -23,6 +23,9 @@ public class CatalogDatabase
         await using var connection = new SqliteConnection(_connectionString);
 
         await connection.OpenAsync();
+
+        if (_replica.Enabled)
+            await InitializeReplicaAsync(connection, _replica);
 
         var createTableCommand = connection.CreateCommand();
 
@@ -37,6 +40,9 @@ public class CatalogDatabase
             """;
 
         await createTableCommand.ExecuteNonQueryAsync();
+
+        if (_replica.IsSecondary)
+            return; // Only the primary snapshot initializes readable secondary data.
 
         // Seed missing IDs while preserving existing prices and stock on restart.
         var seedCommand = connection.CreateCommand();
