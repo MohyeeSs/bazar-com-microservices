@@ -43,10 +43,14 @@ public partial class CatalogDatabase
         await using var connection = CreateConnection();
         await connection.OpenAsync();
         using var command = connection.CreateCommand();
-        command.CommandText = "INSERT INTO PendingCatalogWrite VALUES (1, $book, $operation) ON CONFLICT DO NOTHING;";
+        command.CommandText = """
+            INSERT INTO PendingCatalogWrite VALUES (1, $book, $operation)
+            ON CONFLICT (Singleton) DO UPDATE SET OperationId = excluded.OperationId
+            WHERE BookId = excluded.BookId AND OperationId = excluded.OperationId COLLATE NOCASE;
+            """;
         command.Parameters.AddWithValue("$book", pending.BookId);
         command.Parameters.AddWithValue("$operation", pending.OperationId);
-        if (await command.ExecuteNonQueryAsync() == 0 && await ReadPendingWriteAsync() != pending)
+        if (await command.ExecuteNonQueryAsync() == 0)
             throw new InvalidOperationException("A different Catalog operation is already pending.");
     }
 

@@ -32,13 +32,16 @@ builder.Services.AddHttpClient("frontend", client =>
     client.Timeout = TimeSpan.FromSeconds(2);
 });
 
-if (replica.Enabled)
+if (replica.IsPrimary)
 {
     builder.Services.AddHttpClient("catalog-secondary", client =>
     {
         client.BaseAddress = replica.SecondaryBaseUrl;
         client.Timeout = replica.HttpTimeout;
     });
+}
+else if (replica.IsSecondary)
+{
     builder.Services.AddHttpClient("catalog-primary", client =>
     {
         client.BaseAddress = replica.PrimaryBaseUrl;

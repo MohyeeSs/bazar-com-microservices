@@ -5,36 +5,25 @@ namespace CatalogService.Replication;
 
 public sealed partial class CatalogReplication
 {
-    private Guid _secondarySession;
     private bool _snapshotApplied;
     private WriteAttempt? _prepared;
     private WriteCompletion? _lastCompletion;
 
-    internal async Task<Guid> OpenSessionAsync(CancellationToken cancellationToken)
+    internal Task<IActionResult> OpenSessionAsync(CancellationToken cancellationToken) => ReceiveAsync(() =>
     {
-        await _gate.WaitAsync(cancellationToken);
-        try
-        {
-            // A new session fences delayed messages and keeps reads closed until an authoritative snapshot arrives.
-            SetReadable(false);
-            _secondarySession = Guid.NewGuid();
-            _snapshotApplied = false;
-            _prepared = null;
-            _lastCompletion = null;
-            logger.LogInformation("Secondary {ReplicaId} opened synchronization session {SessionId}",
-                options.ReplicaId, _secondarySession);
-            return _secondarySession;
-        }
-        finally
-        {
-            _gate.Release();
-        }
-    }
+        // A new session fences delayed messages and keeps reads closed until a snapshot arrives.
+        SetReadable(false);
+        _session = Guid.NewGuid();
+        _snapshotApplied = false;
+        _prepared = null;
+        _lastCompletion = null;
+        return Task.FromResult<IActionResult>(new OkObjectResult(_session));
+    }, cancellationToken);
 
     internal Task<IActionResult> InstallSnapshotAsync(Guid session, IReadOnlyList<CatalogRow> books,
         CancellationToken cancellationToken) => ReceiveAsync(async () =>
     {
-        if (session == Guid.Empty || session != _secondarySession)
+        if (session == Guid.Empty || session != _session)
             return Conflict("Snapshot session is outdated.");
         if (_snapshotApplied)
         {
@@ -51,24 +40,22 @@ public sealed partial class CatalogReplication
     }, cancellationToken);
 
     internal Task<IActionResult> PrepareAsync(WriteAttempt attempt, CancellationToken cancellationToken) =>
-        ReceiveAsync(() =>
-        {
-            if (!IsCurrentSession(attempt))
-                return ProtocolResult(Conflict("Secondary session is not synchronized."));
-            if (_prepared == attempt)
-            {
-                logger.LogInformation("Secondary ignored duplicate prepare for operation {OperationId}", attempt.OperationId);
-                return ProtocolResult(new NoContentResult());
-            }
-            if (_prepared is not null || attempt.Sequence != (_lastCompletion?.Attempt.Sequence ?? 0) + 1)
-                return ProtocolResult(Conflict("Write sequence does not match the next secondary operation."));
+        ReceiveAsync(() => Task.FromResult(Prepare(attempt)), cancellationToken);
 
-            SetReadable(false);
-            _prepared = attempt;
-            logger.LogInformation("Secondary {ReplicaId} blocked reads for operation {OperationId}, sequence {Sequence}",
-                options.ReplicaId, attempt.OperationId, attempt.Sequence);
-            return ProtocolResult(new NoContentResult());
-        }, cancellationToken);
+    private IActionResult Prepare(WriteAttempt attempt)
+    {
+        if (!IsCurrentSession(attempt))
+            return Conflict("Secondary session is not synchronized.");
+        if (_prepared == attempt)
+            return new NoContentResult();
+        if (_prepared is not null || attempt.Sequence != (_lastCompletion?.Attempt.Sequence ?? 0) + 1)
+            return Conflict("Write sequence does not match the next secondary operation.");
+
+        SetReadable(false);
+        _prepared = attempt;
+        logger.LogInformation("Secondary {ReplicaId} blocked reads for sequence {Sequence}", options.ReplicaId, attempt.Sequence);
+        return new NoContentResult();
+    }
 
     internal Task<IActionResult> FinishAsync(WriteCompletion completion, CancellationToken cancellationToken) =>
         ReceiveAsync(async () =>
@@ -77,10 +64,10 @@ public sealed partial class CatalogReplication
             if (!IsCurrentSession(attempt))
                 return Conflict("Secondary session is not synchronized.");
 
-            // Sequence and operation ID fence old messages. An exact replay acknowledges without another write.
+            // The session and sequence identify one write. An exact replay does not write again.
             if (_lastCompletion == completion)
             {
-                logger.LogInformation("Secondary ignored duplicate completion for operation {OperationId}", attempt.OperationId);
+                logger.LogInformation("Secondary ignored duplicate completion for sequence {Sequence}", attempt.Sequence);
                 return new NoContentResult();
             }
             if (_prepared != attempt)
@@ -96,13 +83,11 @@ public sealed partial class CatalogReplication
             _lastCompletion = completion;
             _prepared = null;
             SetReadable(true);
-            logger.LogInformation("Secondary {ReplicaId} completed replication operation {OperationId}",
-                options.ReplicaId, attempt.OperationId);
             return new NoContentResult();
         }, cancellationToken);
 
     private bool IsCurrentSession(WriteAttempt attempt) =>
-        _snapshotApplied && attempt.SessionId == _secondarySession && attempt.OperationId != Guid.Empty;
+        _snapshotApplied && attempt.SessionId == _session;
 
     private async Task<IActionResult> ReceiveAsync(Func<Task<IActionResult>> receive, CancellationToken cancellationToken)
     {
@@ -128,5 +113,4 @@ public sealed partial class CatalogReplication
         return new(new { error });
     }
 
-    private static Task<IActionResult> ProtocolResult(IActionResult result) => Task.FromResult(result);
 }

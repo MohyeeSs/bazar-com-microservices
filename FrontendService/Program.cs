@@ -6,7 +6,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<CatalogReadCache>();
 
 builder.Services.AddHttpClient("catalog", client =>
@@ -24,8 +23,8 @@ builder.Services.AddHttpClient("order", client =>
         ?? "http://localhost:5216/";
 
     client.BaseAddress = new Uri(orderUrl);
-    // Order can make two successive Catalog calls with five-second timeouts.
-    client.Timeout = TimeSpan.FromSeconds(15);
+    // Allow time for a forwarded purchase and the default replication acknowledgments.
+    client.Timeout = TimeSpan.FromSeconds(20);
 });
 
 var app = builder.Build();

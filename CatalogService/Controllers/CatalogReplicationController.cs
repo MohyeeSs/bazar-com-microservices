@@ -13,7 +13,7 @@ public sealed class CatalogReplicationController(CatalogReplicaOptions options, 
 
     [HttpPost("session")]
     public async Task<IActionResult> OpenSession(CancellationToken cancellationToken) =>
-        options.IsSecondary ? Ok(await replication.OpenSessionAsync(cancellationToken)) : NotFound();
+        options.IsSecondary ? await replication.OpenSessionAsync(cancellationToken) : NotFound();
 
     [HttpPost("snapshot/{session:guid}")]
     public async Task<IActionResult> InstallSnapshot(Guid session, [FromBody] List<CatalogRow> books,

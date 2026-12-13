@@ -1,18 +1,17 @@
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Primitives;
 
 namespace FrontendService.Caching;
 
 // Frontend owns cached Catalog responses and the write barrier that protects them.
 public sealed class CatalogReadCache(
-    IMemoryCache cache,
     IConfiguration configuration,
-    ILogger<CatalogReadCache> logger)
+    ILogger<CatalogReadCache> logger) : IDisposable
 {
+    private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly bool _enabled = configuration.GetValue("Cache:Enabled", true);
     private readonly object _gate = new();
     private readonly HashSet<(int BookId, Guid OperationId)> _activeWrites = [];
-    private CancellationTokenSource _generation = new();
+    private long _generation;
 
     internal sealed record Response(int StatusCode, string Content, string ContentType);
 
@@ -26,11 +25,11 @@ public sealed class CatalogReadCache(
                 key[i] = char.IsAsciiLetterUpper(original[i]) ? char.ToLowerInvariant(original[i]) : original[i];
         });
 
-    internal bool TryStartRead(string key, out CancellationToken generation, out Response? response)
+    internal bool TryStartRead(string key, out long generation, out Response? response)
     {
         lock (_gate)
         {
-            generation = _generation.Token;
+            generation = _generation;
             response = null;
             if (_activeWrites.Count != 0)
             {
@@ -40,7 +39,7 @@ public sealed class CatalogReadCache(
 
             if (!_enabled)
                 logger.LogInformation("Cache disabled; bypassing {CacheKey}", key);
-            else if (cache.TryGetValue(key, out response))
+            else if (_cache.TryGetValue(key, out response))
                 logger.LogInformation("Cache HIT for {CacheKey}", key);
             else
                 logger.LogInformation("Cache MISS for {CacheKey}", key);
@@ -49,24 +48,19 @@ public sealed class CatalogReadCache(
         }
     }
 
-    internal bool TryFinishRead(string key, CancellationToken generation, Response response)
+    internal bool TryFinishRead(string key, long generation, Response response)
     {
         // The Catalog HTTP request runs outside the lock. Recheck its generation before using its result.
         lock (_gate)
         {
-            if (_activeWrites.Count != 0 || generation != _generation.Token)
+            if (_activeWrites.Count != 0 || generation != _generation)
             {
                 logger.LogInformation("Cache repopulation prevented for {CacheKey}: read overlapped invalidation", key);
                 return false;
             }
 
             if (_enabled && response.StatusCode is >= 200 and < 300)
-            {
-                cache.Set(key, response, new MemoryCacheEntryOptions()
-                    .SetAbsoluteExpiration(TimeSpan.FromMinutes(5))
-                    .AddExpirationToken(new CancellationChangeToken(generation)));
-                logger.LogInformation("Cache entry stored for {CacheKey}", key);
-            }
+                _cache.Set(key, response, TimeSpan.FromMinutes(5));
 
             return true;
         }
@@ -76,13 +70,14 @@ public sealed class CatalogReadCache(
     {
         lock (_gate)
         {
-            // Conservatively expire all information and search entries when the first write starts.
-            if (_activeWrites.Add((bookId, operationId)) && _activeWrites.Count == 1)
+            if (!_activeWrites.Add((bookId, operationId)))
+                return;
+
+            // The first active write clears stale entries and fences reads already in flight.
+            if (_activeWrites.Count == 1)
             {
-                var previous = _generation;
-                _generation = new CancellationTokenSource();
-                previous.Cancel();
-                previous.Dispose();
+                _generation++;
+                _cache.Clear();
             }
 
             logger.LogInformation("Cache invalidation received for book {BookId}, operation {OperationId}",
@@ -102,4 +97,6 @@ public sealed class CatalogReadCache(
             }
         }
     }
+
+    public void Dispose() => _cache.Dispose();
 }

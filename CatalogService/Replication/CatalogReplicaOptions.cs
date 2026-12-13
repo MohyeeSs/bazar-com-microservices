@@ -36,12 +36,8 @@ public sealed record CatalogReplicaOptions(
             !string.Equals(role, parsedRole.ToString(), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Replication:Role must be Primary or Secondary.");
 
-        var primary = ReadUrl(section, "PrimaryBaseUrl");
-        var secondary = ReadUrl(section, "SecondaryBaseUrl");
-        if (primary == secondary ||
-            (primary.IsLoopback && secondary.IsLoopback && primary.Port == secondary.Port))
-            throw new InvalidOperationException("Primary and secondary Catalog URLs must identify distinct endpoints.");
-
+        var primary = parsedRole == CatalogRole.Secondary ? ReadUrl(section, "PrimaryBaseUrl") : null;
+        var secondary = parsedRole == CatalogRole.Primary ? ReadUrl(section, "SecondaryBaseUrl") : null;
         return new(true, replicaId, parsedRole, primary, secondary, path, TimeSpan.FromSeconds(timeout));
     }
 

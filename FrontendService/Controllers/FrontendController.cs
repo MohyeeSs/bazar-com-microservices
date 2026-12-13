@@ -21,49 +21,18 @@ public class FrontendController : ControllerBase
     }
 
     [HttpGet("search/{topic}")]
-    public async Task<IActionResult> Search(string topic)
-    {
-        _logger.LogInformation("Received search request for {Topic}", topic);
-        try
-        {
-            return await ReadCatalogAsync($"search/{Uri.EscapeDataString(topic)}", CatalogReadCache.SearchKey(topic));
-        }
-        catch (HttpRequestException ex)
-        {
-            _logger.LogWarning("Could not search Catalog for {Topic}: {Error}", topic, ex.Message);
-            return StatusCode(503, new { error = "Catalog service unavailable." });
-        }
-        catch (TaskCanceledException)
-        {
-            _logger.LogWarning("Catalog search for {Topic} timed out", topic);
-            return StatusCode(504, new { error = "Catalog service request timed out." });
-        }
-    }
+    public Task<IActionResult> Search(string topic) =>
+        ReadCatalogAsync($"search/{Uri.EscapeDataString(topic)}", CatalogReadCache.SearchKey(topic));
 
     [HttpGet("info/{id:int}")]
     public async Task<IActionResult> GetInfo(int id)
     {
-        _logger.LogInformation("Received information request for book {BookId}", id);
         if (id <= 0)
             return BadRequest(new { error = "Invalid book ID." });
 
-        try
-        {
-            return await ReadCatalogAsync($"info/{id}", CatalogReadCache.BookKey(id));
-        }
-        catch (HttpRequestException ex)
-        {
-            _logger.LogWarning("Could not read book {BookId} from Catalog: {Error}", id, ex.Message);
-            return StatusCode(503, new { error = "Catalog service unavailable." });
-        }
-        catch (TaskCanceledException)
-        {
-            _logger.LogWarning("Catalog information request for book {BookId} timed out", id);
-            return StatusCode(504, new { error = "Catalog service request timed out." });
-        }
+        return await ReadCatalogAsync($"info/{id}", CatalogReadCache.BookKey(id));
     }
 
-    // Read through to Catalog only when a valid cached response is unavailable.
     private async Task<IActionResult> ReadCatalogAsync(string path, string cacheKey)
     {
         if (!_cache.TryStartRead(cacheKey, out var generation, out var cached))
@@ -72,14 +41,25 @@ public class FrontendController : ControllerBase
         if (cached is not null)
             return ReturnResponse(cached);
 
-        var catalog = _clients.CreateClient("catalog");
-
-        using var response = await catalog.GetAsync(path);
-        var result = await ReadResponseAsync(response);
-        if (!_cache.TryFinishRead(cacheKey, generation, result))
-            return CatalogReadUnavailable();
-
-        return ReturnResponse(result);
+        try
+        {
+            using var catalog = _clients.CreateClient("catalog");
+            using var response = await catalog.GetAsync(path);
+            var result = await ReadResponseAsync(response);
+            return _cache.TryFinishRead(cacheKey, generation, result)
+                ? ReturnResponse(result)
+                : CatalogReadUnavailable();
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning("Catalog request {Path} failed: {Error}", path, ex.Message);
+            return StatusCode(503, new { error = "Catalog service unavailable." });
+        }
+        catch (TaskCanceledException)
+        {
+            _logger.LogWarning("Catalog request {Path} timed out", path);
+            return StatusCode(504, new { error = "Catalog service request timed out." });
+        }
     }
 
     private ObjectResult CatalogReadUnavailable() =>
@@ -92,7 +72,7 @@ public class FrontendController : ControllerBase
         if (id <= 0)
             return BadRequest(new { error = "Invalid book ID." });
 
-        var order = _clients.CreateClient("order");
+        using var order = _clients.CreateClient("order");
 
         try
         {
@@ -126,7 +106,7 @@ public class FrontendController : ControllerBase
     private ContentResult ReturnResponse(CatalogReadCache.Response response)
     {
         _logger.Log(response.StatusCode >= 500 ? LogLevel.Warning : LogLevel.Information,
-            "Returning HTTP {StatusCode} for {Path}: {Result}", response.StatusCode, Request.Path, response.Content);
+            "Returning HTTP {StatusCode} for {Path}", response.StatusCode, Request.Path);
         // Preserve the downstream HTTP status and JSON body for the caller.
         return new ContentResult
         {
