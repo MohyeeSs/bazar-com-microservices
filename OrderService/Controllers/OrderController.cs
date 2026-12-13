@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using OrderService.Data;
 using OrderService.Models;
+using OrderService.Replication;
 
 namespace OrderService.Controllers;
 
@@ -15,12 +16,17 @@ public class OrderController : ControllerBase
 {
     private readonly IHttpClientFactory _clients;
     private readonly OrderDatabase _database;
+    private readonly OrderReplicaOptions _replica;
+    private readonly OrderReplication _replication;
     private readonly ILogger<OrderController> _logger;
 
-    public OrderController(IHttpClientFactory clients, OrderDatabase database, ILogger<OrderController> logger)
+    public OrderController(IHttpClientFactory clients, OrderDatabase database, OrderReplicaOptions replica,
+        OrderReplication replication, ILogger<OrderController> logger)
     {
         _clients = clients;
         _database = database;
+        _replica = replica;
+        _replication = replication;
         _logger = logger;
     }
 
@@ -34,7 +40,22 @@ public class OrderController : ControllerBase
             return BadRequest(new { error = "Invalid book ID." });
         }
 
-        var catalog = _clients.CreateClient("catalog");
+        if (_replica.IsSecondary)
+            return await _replication.ForwardAsync(id, HttpContext.RequestAborted);
+        if (_replica.IsPrimary)
+            return await _replication.PurchaseAsync(() => PurchaseCoreAsync(id), HttpContext.RequestAborted);
+
+        return await PurchaseCoreAsync(id);
+    }
+
+    [HttpPost("internal/replication/purchase/{id:int}")]
+    public async Task<IActionResult> ForwardedPurchase(int id) =>
+        _replica.IsPrimary ? await Purchase(id)
+            : OrderReplication.Unavailable("Forwarded purchase did not reach the primary Order replica.");
+
+    private async Task<IActionResult> PurchaseCoreAsync(int id)
+    {
+        using var catalog = _clients.CreateClient("catalog");
 
         CatalogBookInfo? book;
 
@@ -82,9 +103,14 @@ public class OrderController : ControllerBase
             return Conflict(new { error = "Book is out of stock." });
         }
 
-        // Persist a pending order before asking Catalog to change its independent database.
-        long orderId = await _database.CreatePendingAsync(
+        // Both replicated histories must contain the pending order before asking Catalog to decrement stock.
+        var order = await _database.CreatePendingAsync(
             id, book.Title, book.Price);
+        var orderId = order.Id;
+        _logger.LogInformation("Created pending order {OrderId} for book {BookId}", orderId, id);
+        if (!await _replication.ReplicateAsync(order))
+            return StatusCode(503, new { orderId, status = order.Status,
+                error = "Order creation replication could not be confirmed. No stock change was requested." });
 
         try
         {
@@ -94,28 +120,16 @@ public class OrderController : ControllerBase
                 $"update/{id}",
                 new { quantityChange = -1 });
 
-            if (updateResponse.StatusCode == HttpStatusCode.Conflict)
+            if (updateResponse.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.NotFound)
             {
-                await _database.SetStatusAsync(orderId, "Rejected");
-                _logger.LogWarning("Order {OrderId} rejected: insufficient stock for book {BookId}", orderId, id);
+                if (!await SaveStatusAsync(order, "Rejected"))
+                    return StatusReplicationUnavailable(orderId);
 
-                return Conflict(new
-                {
-                    orderId,
-                    error = "Insufficient stock."
-                });
-            }
-
-            if (updateResponse.StatusCode == HttpStatusCode.NotFound)
-            {
-                await _database.SetStatusAsync(orderId, "Rejected");
-                _logger.LogWarning("Order {OrderId} rejected: Catalog could not update missing book {BookId}", orderId, id);
-
-                return NotFound(new
-                {
-                    orderId,
-                    error = "Book not found."
-                });
+                var error = updateResponse.StatusCode == HttpStatusCode.Conflict
+                    ? "Insufficient stock."
+                    : "Book not found.";
+                _logger.LogWarning("Order {OrderId} rejected for book {BookId}: {Reason}", orderId, id, error);
+                return StatusCode((int)updateResponse.StatusCode, new { orderId, error });
             }
 
             if (!updateResponse.IsSuccessStatusCode)
@@ -130,7 +144,9 @@ public class OrderController : ControllerBase
                 });
             }
 
-            await _database.SetStatusAsync(orderId, "Completed");
+            if (!await SaveStatusAsync(order, "Completed"))
+                return StatusReplicationUnavailable(orderId);
+
             _logger.LogInformation("bought book {BookName}", book.Title);
 
             return Ok(new
@@ -160,4 +176,14 @@ public class OrderController : ControllerBase
             throw;
         }
     }
+
+    private async Task<bool> SaveStatusAsync(OrderRecord order, string status)
+    {
+        await _database.SetStatusAsync(order.Id, status);
+        _logger.LogInformation("Saved order {OrderId} status {Status}", order.Id, status);
+        return await _replication.ReplicateAsync(order with { Status = status });
+    }
+
+    private ObjectResult StatusReplicationUnavailable(long orderId) =>
+        StatusCode(503, new { orderId, error = "Order status replication could not be confirmed." });
 }

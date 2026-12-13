@@ -15,7 +15,7 @@ public sealed partial class CatalogReplication(
     private readonly SemaphoreSlim _gate = new(1, 1);
     private object? _readGeneration = options.IsSecondary ? null : new object();
     private PendingWrite? _pending;
-    private Guid _primarySession;
+    private Guid _session;
     private long _sequence;
 
     internal async Task InitializeAsync()
@@ -66,7 +66,7 @@ public sealed partial class CatalogReplication(
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            if (_pending is not null || _primarySession == Guid.Empty)
+            if (_pending is not null || _session == Guid.Empty)
             {
                 logger.LogWarning("Primary {ReplicaId} blocked a write pending Catalog synchronization", options.ReplicaId);
                 return Unavailable("Catalog replicas require synchronization. No book change was attempted.");
@@ -77,7 +77,7 @@ public sealed partial class CatalogReplication(
             if (!await BeginAsync(pending))
                 return Unavailable("Cache invalidation could not be confirmed.");
 
-            var attempt = new WriteAttempt(_primarySession, ++_sequence, pending.OperationId);
+            var attempt = new WriteAttempt(_session, ++_sequence);
             if (!await SendSecondaryAsync("prepare", attempt))
                 return Unavailable("Secondary preparation could not be confirmed. No book change was attempted.");
 
@@ -109,7 +109,7 @@ public sealed partial class CatalogReplication(
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            _primarySession = Guid.Empty;
+            _session = Guid.Empty;
             logger.LogInformation("Primary {ReplicaId} starting authoritative Catalog synchronization", options.ReplicaId);
             // Reassert the durable token after a restart. Book ID zero represents a whole-catalog bootstrap.
             var pending = _pending ?? new PendingWrite(0, Guid.NewGuid());
@@ -135,7 +135,7 @@ public sealed partial class CatalogReplication(
             if (!await EndAsync(pending))
                 return Unavailable("Catalog snapshot applied, but cache invalidation completion could not be confirmed.");
 
-            _primarySession = session;
+            _session = session;
             _sequence = 0;
             logger.LogInformation("Primary {ReplicaId} completed synchronization of {Count} books", options.ReplicaId, books.Count);
             return new NoContentResult();
@@ -180,7 +180,6 @@ public sealed partial class CatalogReplication(
         try
         {
             using var client = clients.CreateClient("catalog-secondary");
-            logger.LogInformation("Primary {ReplicaId} sending replication request {Action}", options.ReplicaId, action);
             using var response = await client.PostAsJsonAsync($"internal/replication/{action}", message);
             if (response.StatusCode == HttpStatusCode.NoContent)
             {

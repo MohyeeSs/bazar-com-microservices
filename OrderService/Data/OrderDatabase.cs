@@ -1,19 +1,21 @@
 
 using Microsoft.Data.Sqlite;
+using OrderService.Models;
+using OrderService.Replication;
 
 namespace OrderService.Data;
 
-public class OrderDatabase
+public partial class OrderDatabase
 {
     private readonly string _connectionString;
-    public OrderDatabase(IWebHostEnvironment environment)
+    private readonly OrderReplicaOptions _replica;
+
+    public OrderDatabase(IWebHostEnvironment environment, OrderReplicaOptions replica)
     {
-        // Compose mounts this directory separately from Catalog's database.
-        var directory = Path.Combine(environment.ContentRootPath, "Data");
-
-        Directory.CreateDirectory(directory);
-
-        var path = Path.Combine(directory, "orders.db");
+        _replica = replica;
+        // Each replica owns its SQLite file. Standalone keeps the existing Compose volume path.
+        var path = Path.GetFullPath(replica.DatabasePath ?? "Data/orders.db", environment.ContentRootPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         _connectionString = new SqliteConnectionStringBuilder
         {
@@ -27,6 +29,9 @@ public class OrderDatabase
         await using var connection = new SqliteConnection(_connectionString);
 
         await connection.OpenAsync();
+
+        if (_replica.Enabled)
+            await InitializeReplicaAsync(connection, _replica.Role);
 
         var command = connection.CreateCommand();
 
@@ -44,7 +49,7 @@ public class OrderDatabase
         await command.ExecuteNonQueryAsync();
     }
 
-    public async Task<long> CreatePendingAsync(
+    public async Task<OrderRecord> CreatePendingAsync(
         int bookId, string title, double price)
     {
         await using var connection = new SqliteConnection(_connectionString);
@@ -63,8 +68,8 @@ public class OrderDatabase
         command.Parameters.AddWithValue("$bookId", bookId);
         command.Parameters.AddWithValue("$title", title);
         command.Parameters.AddWithValue("$price", price);
-        command.Parameters.AddWithValue(
-            "$date", DateTime.UtcNow.ToString("O"));
+        var createdAt = DateTime.UtcNow.ToString("O");
+        command.Parameters.AddWithValue("$date", createdAt);
 
         await command.ExecuteNonQueryAsync();
 
@@ -72,7 +77,8 @@ public class OrderDatabase
         command.CommandText = "SELECT last_insert_rowid();";
         command.Parameters.Clear();
 
-        return Convert.ToInt64(await command.ExecuteScalarAsync());
+        var id = Convert.ToInt64(await command.ExecuteScalarAsync());
+        return new(id, bookId, title, price, "Pending", createdAt);
     }
 
     public async Task SetStatusAsync(long orderId, string status)
