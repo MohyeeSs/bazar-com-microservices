@@ -34,7 +34,7 @@ public sealed class ReplicaBalancer
     }
 
     // Sends one request. Replicas are tried in round-robin order starting from the next one.
-    // Only a failure to CONNECT moves on to the next replica: the request never reached a server,
+    // Only a failure to REACH the replica (refused connection, or a stopped container whose name no longer resolves) moves on to the next replica: the request never reached a server,
     // so retrying cannot repeat a purchase or an update. Timeouts and HTTP responses are returned as-is.
     public async Task<HttpResponseMessage> SendAsync(
         HttpClient client, Func<Uri, HttpRequestMessage> build, CancellationToken cancellationToken = default)
@@ -53,7 +53,7 @@ public sealed class ReplicaBalancer
                 return response;
             }
             catch (HttpRequestException ex) when (
-                ex.HttpRequestError == HttpRequestError.ConnectionError && attempt + 1 < _replicas.Length)
+                ex.HttpRequestError is HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError && attempt + 1 < _replicas.Length)
             {
                 _logger.LogWarning("{Tier} replica {Replica} refused the connection; trying the next replica", _name, replica);
             }

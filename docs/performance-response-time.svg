@@ -2,15 +2,15 @@
 <rect width="100%" height="100%" fill="white"/>
 <text x="10" y="24" font-size="15" font-weight="bold">Mean response time (ms)</text>
 <text x="10" y="60">Query, cache OFF</text>
-<rect x="230" y="44" width="10.1" height="22" fill="#3b6fb6"/>
-<text x="246.1" y="60">2.40 ms</text>
+<rect x="230" y="44" width="10.9" height="22" fill="#3b6fb6"/>
+<text x="246.9" y="60">2.39 ms</text>
 <text x="10" y="94">Query, cache ON</text>
-<rect x="230" y="78" width="3.3" height="22" fill="#3b6fb6"/>
-<text x="239.3" y="94">0.78 ms</text>
+<rect x="230" y="78" width="4.6" height="22" fill="#3b6fb6"/>
+<text x="240.6" y="94">1.00 ms</text>
 <text x="10" y="128">Buy, cache OFF</text>
 <rect x="230" y="112" width="320.0" height="22" fill="#3b6fb6"/>
-<text x="556.0" y="128">76.22 ms</text>
+<text x="556.0" y="128">70.25 ms</text>
 <text x="10" y="162">Buy, cache ON</text>
-<rect x="230" y="146" width="261.2" height="22" fill="#3b6fb6"/>
-<text x="497.2" y="162">62.21 ms</text>
+<rect x="230" y="146" width="310.0" height="22" fill="#3b6fb6"/>
+<text x="546.0" y="162">68.04 ms</text>
 </svg>

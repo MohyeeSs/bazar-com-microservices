@@ -28,8 +28,8 @@ replica ID, peer URL, database path), so one Docker image serves both replicas o
 ## How it works
 
 **Load balancing.** `FrontendService/LoadBalancing/ReplicaBalancer.cs` picks the next replica for every request (per-request
-round-robin, kept with an atomic counter). `CatalogService__BaseUrls` and `OrderService__BaseUrls` list the replicas. If a replica
-refuses the connection, the request goes to the next one. The frontend does not retry after a timeout or an HTTP error, so a
+round-robin, kept with an atomic counter). `CatalogService__BaseUrls` and `OrderService__BaseUrls` list the replicas. If a replica cannot be reached
+(connection refused, or its name no longer resolves), the request goes to the next one. The frontend does not retry after a timeout or an HTTP error, so a
 purchase can never be applied twice. Any Catalog or Order replica accepts a write: a secondary forwards it to its primary.
 
 **Caching.** The cache lives inside the frontend process (`Caching/CatalogReadCache.cs`), so a lookup is a function call.

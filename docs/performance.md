@@ -7,13 +7,13 @@ client-observed milliseconds on one machine, so absolute values depend on the ho
 
 | Operation | Requests | Mean (ms) | Median (ms) | p95 (ms) | Min (ms) | Max (ms) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Query, cache ON | 300 | 0.78 | 0.57 | 1.02 | 0.48 | 21.85 |
-| Query, cache OFF | 300 | 2.40 | 2.18 | 3.35 | 1.56 | 23.91 |
-| Buy, cache ON | 6 | 62.21 | 61.96 | 72.60 | 54.62 | 72.60 |
-| Buy, cache OFF | 6 | 76.22 | 76.04 | 91.60 | 61.88 | 91.60 |
+| Query, cache ON | 300 | 1.00 | 0.81 | 1.76 | 0.55 | 26.97 |
+| Query, cache OFF | 300 | 2.39 | 2.17 | 3.40 | 1.49 | 27.74 |
+| Buy, cache ON | 6 | 68.04 | 67.44 | 77.72 | 60.87 | 77.72 |
+| Buy, cache OFF | 6 | 70.25 | 69.21 | 82.76 | 58.62 | 82.76 |
 
 Queries are a fixed random mix of `/info/1..7` and two `/search` topics. Caching changed the mean query time from
-2.40 ms to 0.78 ms (67% lower; 3.1x faster). Buy requests are
+2.39 ms to 1.00 ms (58% lower; 2.4x faster). Buy requests are
 writes, so they are never served from the cache and should be about the same in both runs.
 
 ![Mean response time](performance-response-time.svg)
@@ -24,21 +24,21 @@ Each round caches book 1, updates its price on Catalog replica 1, then reads it 
 
 | Operation | Requests | Mean (ms) | Median (ms) | p95 (ms) | Min (ms) | Max (ms) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Query, cache hit | 30 | 1.11 | 1.10 | 1.57 | 0.79 | 1.61 |
-| Query, first read after an update (cache miss) | 30 | 2.74 | 2.71 | 3.35 | 2.32 | 3.36 |
-| Query, hit again after repopulation | 30 | 1.15 | 1.13 | 1.44 | 0.93 | 1.46 |
-| Catalog update (includes invalidate, write, replicate) | 30 | 31.39 | 31.10 | 35.54 | 27.27 | 38.39 |
-| Frontend invalidate call alone | 30 | 0.63 | 0.59 | 0.88 | 0.52 | 0.98 |
-| Frontend complete call alone | 30 | 0.73 | 0.59 | 0.78 | 0.51 | 4.49 |
+| Query, cache hit | 30 | 1.39 | 1.06 | 1.87 | 0.78 | 9.51 |
+| Query, first read after an update (cache miss) | 30 | 2.83 | 2.70 | 3.94 | 2.24 | 4.79 |
+| Query, hit again after repopulation | 30 | 1.18 | 1.15 | 1.51 | 0.94 | 1.81 |
+| Catalog update (includes invalidate, write, replicate) | 30 | 31.14 | 31.03 | 36.28 | 26.56 | 40.34 |
+| Frontend invalidate call alone | 30 | 1.12 | 1.14 | 1.35 | 0.73 | 1.37 |
+| Frontend complete call alone | 30 | 1.09 | 1.07 | 1.44 | 0.80 | 1.53 |
 
 | Check | Result |
 | --- | --- |
 | Stale reads (update, purchase and secondary-forwarded update tests) | 0 |
 | Catalog replicas disagreeing after a write | 0 |
 
-* A cache miss after an update costs 2.74 ms against 1.11 ms for a hit, an extra
-  1.62 ms. That is one Catalog round trip.
-* Invalidation adds about 1.35 ms (invalidate plus complete) to each write, because Catalog waits for the
+* A cache miss after an update costs 2.83 ms against 1.39 ms for a hit, an extra
+  1.44 ms. That is one Catalog round trip.
+* Invalidation adds about 2.21 ms (invalidate plus complete) to each write, because Catalog waits for the
   frontend's acknowledgement before it changes its database.
 * The frontend clears every cached entry on a write, not only the changed book, so the next read of any book is a miss.
 
