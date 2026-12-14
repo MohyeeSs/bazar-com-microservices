@@ -1,50 +1,131 @@
+# Lab 2 topology: one frontend (cache + load balancer), two Catalog replicas, two Order replicas.
+# Each replica has its own SQLite volume. Replica 1 is the primary and replica 2 the secondary.
+# Writes sent to a secondary are forwarded to the primary, which updates both copies.
+
+x-service-defaults: &defaults
+  restart: unless-stopped
 
 services:
-  catalog-service:
+  catalog-2:
+    <<: *defaults
+    image: bazar-catalog
     build:
       context: ./CatalogService
       dockerfile: Dockerfile
-    container_name: bazar-catalog
+    container_name: bazar-catalog-2
     environment:
       ASPNETCORE_URLS: http://+:8080
       FrontendService__BaseUrl: http://frontend-service:8080/
+      Replication__Enabled: "true"
+      Replication__ReplicaId: catalog-2
+      Replication__Role: Secondary
+      Replication__PrimaryBaseUrl: http://catalog-1:8080/
+      Replication__DatabasePath: /app/Data/catalog-2.db
     volumes:
-      - catalog-data:/app/Data
+      - catalog-2-data:/app/Data
     expose:
       - "8080"
 
-  order-service:
+  catalog-1:
+    <<: *defaults
+    image: bazar-catalog
+    container_name: bazar-catalog-1
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      # The primary asks the frontend to invalidate its cache before it writes.
+      FrontendService__BaseUrl: http://frontend-service:8080/
+      Replication__Enabled: "true"
+      Replication__ReplicaId: catalog-1
+      Replication__Role: Primary
+      Replication__SecondaryBaseUrl: http://catalog-2:8080/
+      Replication__DatabasePath: /app/Data/catalog-1.db
+    volumes:
+      - catalog-1-data:/app/Data
+    depends_on:
+      - catalog-2
+    expose:
+      - "8080"
+
+  order-2:
+    <<: *defaults
+    image: bazar-order
     build:
       context: ./OrderService
       dockerfile: Dockerfile
-    container_name: bazar-order
+    container_name: bazar-order-2
     environment:
       ASPNETCORE_URLS: http://+:8080
-      CatalogService__BaseUrl: http://catalog-service:8080/
+      CatalogService__BaseUrl: http://catalog-2:8080/
+      Replication__Enabled: "true"
+      Replication__Role: Secondary
+      Replication__PrimaryBaseUrl: http://order-1:8080/
+      Replication__DatabasePath: /app/Data/orders-2.db
     volumes:
-      - order-data:/app/Data
+      - order-2-data:/app/Data
+    expose:
+      - "8080"
+
+  order-1:
+    <<: *defaults
+    image: bazar-order
+    container_name: bazar-order-1
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      CatalogService__BaseUrl: http://catalog-1:8080/
+      Replication__Enabled: "true"
+      Replication__Role: Primary
+      Replication__SecondaryBaseUrl: http://order-2:8080/
+      Replication__DatabasePath: /app/Data/orders-1.db
+    volumes:
+      - order-1-data:/app/Data
     depends_on:
-      - catalog-service
+      - order-2
+      - catalog-1
     expose:
       - "8080"
 
   frontend-service:
+    <<: *defaults
     build:
       context: ./FrontendService
       dockerfile: Dockerfile
     container_name: bazar-frontend
     environment:
       ASPNETCORE_URLS: http://+:8080
-      CatalogService__BaseUrl: http://catalog-service:8080/
-      OrderService__BaseUrl: http://order-service:8080/
+      # Round-robin over both replicas of each tier.
+      CatalogService__BaseUrls: http://catalog-1:8080/,http://catalog-2:8080/
+      OrderService__BaseUrls: http://order-1:8080/,http://order-2:8080/
+      # Set to "false" to measure the system without the cache.
+      Cache__Enabled: ${CACHE_ENABLED:-true}
     ports:
       # Publish the frontend API to the host; the other services use Compose DNS.
       - "5001:8080"
     depends_on:
-      - catalog-service
-      - order-service
+      - catalog-1
+      - catalog-2
+      - order-1
+      - order-2
 
-# Keep each database when its service container is recreated.
+  # One-shot job. Each primary refuses writes (and each secondary refuses reads) until the primary
+  # has pushed a snapshot to its secondary, so this runs once after startup and retries until it works.
+  replica-sync:
+    image: curlimages/curl:8.11.1
+    container_name: bazar-replica-sync
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        until curl -fsS -X POST -d '' http://catalog-1:8080/internal/replication/synchronize
+        && curl -fsS -X POST -d '' http://order-1:8080/internal/replication/synchronize;
+        do echo "waiting for the replicas"; sleep 2; done; echo "replicas synchronized"
+    depends_on:
+      - catalog-1
+      - order-1
+      - frontend-service
+
+# Keep every database when its service container is recreated.
 volumes:
-  catalog-data:
-  order-data:
+  catalog-1-data:
+  catalog-2-data:
+  order-1-data:
+  order-2-data:

@@ -1,0 +1,10 @@
+# Evaluation only: publish both Catalog replicas on localhost so scripts/measure.py can send
+# stock/price updates and compare the replicas directly.
+# Use:  docker compose -f docker-compose.yml -f docker-compose.measure.yml up -d
+services:
+  catalog-1:
+    ports:
+      - "127.0.0.1:5002:8080"
+  catalog-2:
+    ports:
+      - "127.0.0.1:5003:8080"
