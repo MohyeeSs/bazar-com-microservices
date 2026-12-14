@@ -1,0 +1,406 @@
+Bazar.com Lab 2 execution output (2026-12-14T22:27Z)
+================================================================
+
+## 1. Start two Catalog replicas, two Order replicas and the frontend
+ Image bazar-order Building 
+ Image bazar-com-microservices-frontend-service Building 
+ Image bazar-catalog Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.60kB done
+#1 DONE 0.0s
+
+#2 [frontend-service internal] load build definition from Dockerfile
+#2 transferring dockerfile: 445B done
+#2 DONE 0.0s
+
+#3 [catalog-2 internal] load build definition from Dockerfile
+#3 transferring dockerfile: 441B done
+#3 DONE 0.0s
+
+#4 [order-2 internal] load build definition from Dockerfile
+#4 transferring dockerfile: 433B done
+#4 DONE 0.0s
+
+#5 [order-2 internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#5 DONE 0.4s
+
+#6 [order-2 internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#6 DONE 0.3s
+
+#7 [catalog-2 internal] load .dockerignore
+#7 transferring context: 61B done
+#7 DONE 0.0s
+
+#8 [order-2 internal] load .dockerignore
+#8 transferring context: 61B done
+#8 DONE 0.0s
+
+#9 [frontend-service internal] load .dockerignore
+#9 transferring context: 50B done
+#9 DONE 0.0s
+
+#10 [order-2 final 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:db6fcdd710c211641d62440426fc18c60a374901a3d50a9861efb033d09dfd5c
+#10 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:db6fcdd710c211641d62440426fc18c60a374901a3d50a9861efb033d09dfd5c 0.0s done
+#10 DONE 0.0s
+
+#11 [catalog-2 build 1/6] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:90e7fd8e883c907d946b623372587fbca8c4f89e10823881f38409610c907fde
+#11 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:90e7fd8e883c907d946b623372587fbca8c4f89e10823881f38409610c907fde 0.0s done
+#11 DONE 0.0s
+
+#12 [frontend-service internal] load build context
+#12 transferring context: 3.90kB done
+#12 DONE 0.0s
+
+#13 [catalog-2 internal] load build context
+#13 transferring context: 1.06kB done
+#13 DONE 0.0s
+
+#14 [order-2 internal] load build context
+#14 transferring context: 885B done
+#14 DONE 0.0s
+
+#15 [frontend-service build 3/6] COPY FrontendService.csproj .
+#15 CACHED
+
+#16 [frontend-service build 4/6] RUN dotnet restore FrontendService.csproj
+#16 CACHED
+
+#17 [catalog-2 build 4/6] RUN dotnet restore CatalogService.csproj
+#17 CACHED
+
+#18 [catalog-2 build 5/6] COPY . .
+#18 CACHED
+
+#19 [catalog-2 build 6/6] RUN dotnet publish CatalogService.csproj -c Release -o /app/publish
+#19 CACHED
+
+#20 [catalog-2 build 3/6] COPY CatalogService.csproj .
+#20 CACHED
+
+#21 [catalog-2 final 3/3] COPY --from=build /app/publish .
+#21 CACHED
+
+#22 [order-2 final 2/3] WORKDIR /app
+#22 CACHED
+
+#23 [order-2 build 4/6] RUN dotnet restore OrderService.csproj
+#23 CACHED
+
+#24 [order-2 build 5/6] COPY . .
+#24 CACHED
+
+#25 [order-2 build 6/6] RUN dotnet publish OrderService.csproj -c Release -o /app/publish
+#25 CACHED
+
+#26 [order-2 build 3/6] COPY OrderService.csproj .
+#26 CACHED
+
+#27 [order-2 build 2/6] WORKDIR /src
+#27 CACHED
+
+#28 [order-2 final 3/3] COPY --from=build /app/publish .
+#28 CACHED
+
+#29 [catalog-2] exporting to image
+#29 ...
+
+#30 [frontend-service build 5/6] COPY . .
+#30 DONE 0.0s
+
+#29 [catalog-2] exporting to image
+#29 exporting layers done
+#29 exporting manifest sha256:f6350d3944a72c5860ba85913dcbfa839bc70173e72aa09ea0b434c9ebf0fbbb done
+#29 exporting config sha256:e4ec287dfacb60b231fea3c8cd38245ab4f72cd5c427a2936ca7125715ab6e06 done
+#29 exporting attestation manifest sha256:5900a871121bcb525c10996b774a71e3c13777f794b50fd035a5fe8e71148933 0.0s done
+#29 exporting manifest list sha256:63fb4198d02b7127871ff62cc179f04e687bce1ac4ddc032cc7340fa4bbe177f 0.0s done
+#29 naming to docker.io/library/bazar-catalog:latest
+#29 naming to docker.io/library/bazar-catalog:latest done
+#29 unpacking to docker.io/library/bazar-catalog:latest 0.0s done
+#29 DONE 0.2s
+
+#31 [order-2] exporting to image
+#31 exporting layers done
+#31 exporting manifest sha256:fcbd35d935b7ab564c863c5575441cf98151757f864639c7cb414db7dcd4eb7a done
+#31 exporting config sha256:15c4973494c4f1e56f3f3b998a660ccf2ae4f2964f1a7feaacbcd06d64a02874 done
+#31 exporting attestation manifest sha256:d600298f8ce17100af8156feb33f04433e290359670ed2657d1fcf14b4ea8300 0.0s done
+#31 exporting manifest list sha256:3f14f56eccfebe0e89add9f1e86df21161b6fbeb78a9ffa67ccef9f73da58e7e 0.0s done
+#31 naming to docker.io/library/bazar-order:latest done
+#31 unpacking to docker.io/library/bazar-order:latest 0.0s done
+#31 DONE 0.2s
+
+#32 [frontend-service build 6/6] RUN dotnet publish FrontendService.csproj -c Release -o /app/publish
+#32 ...
+
+#33 [catalog-2] resolving provenance for metadata file
+#33 DONE 0.0s
+
+#34 [order-2] resolving provenance for metadata file
+#34 DONE 0.0s
+
+#32 [frontend-service build 6/6] RUN dotnet publish FrontendService.csproj -c Release -o /app/publish
+#32 1.210   Determining projects to restore...
+#32 1.653   All projects are up-to-date for restore.
+#32 4.526   FrontendService -> /src/bin/Release/net10.0/FrontendService.dll
+#32 4.579   FrontendService -> /app/publish/
+#32 DONE 4.6s
+
+#22 [frontend-service final 2/3] WORKDIR /app
+#22 CACHED
+
+#35 [frontend-service final 3/3] COPY --from=build /app/publish .
+#35 DONE 0.0s
+
+#36 [frontend-service] exporting to image
+#36 exporting layers 0.1s done
+#36 exporting manifest sha256:962ecf1aed75b82bbbc2703c137d0b6b464471cf12ed7d4cc3a44b741da38540 0.0s done
+#36 exporting config sha256:2dc23201d8e7791f9f04f5a398c3472e3a5d74f8815bfffd42b4b57f65d15fd9 0.0s done
+#36 exporting attestation manifest sha256:5567c38d6b7255573d1a27648dedfd18197b6468121da61dbc8401a341de8363 0.0s done
+#36 exporting manifest list sha256:b9e9efd2e538601d18022945ef098b82cd9ff6cf4e8fbf53118c3062a9823800 0.0s done
+#36 naming to docker.io/library/bazar-com-microservices-frontend-service:latest done
+#36 unpacking to docker.io/library/bazar-com-microservices-frontend-service:latest 0.0s done
+#36 DONE 0.2s
+
+#37 [frontend-service] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image bazar-catalog Built 
+ Image bazar-order Built 
+ Image bazar-com-microservices-frontend-service Built 
+ Volume bazar-com-microservices_catalog-1-data Creating 
+ Network bazar-com-microservices_default Creating 
+ Volume bazar-com-microservices_catalog-1-data Creating 
+ Volume bazar-com-microservices_catalog-2-data Creating 
+ Volume bazar-com-microservices_catalog-2-data Creating 
+ Volume bazar-com-microservices_order-1-data Creating 
+ Volume bazar-com-microservices_order-1-data Creating 
+ Network bazar-com-microservices_default Creating 
+ Volume bazar-com-microservices_order-2-data Creating 
+ Volume bazar-com-microservices_order-2-data Creating 
+ Volume bazar-com-microservices_order-2-data Created 
+ Volume bazar-com-microservices_order-2-data Created 
+ Volume bazar-com-microservices_catalog-1-data Created 
+ Volume bazar-com-microservices_catalog-1-data Created 
+ Volume bazar-com-microservices_order-1-data Created 
+ Volume bazar-com-microservices_order-1-data Created 
+ Volume bazar-com-microservices_catalog-2-data Created 
+ Volume bazar-com-microservices_catalog-2-data Created 
+ Network bazar-com-microservices_default Created 
+ Network bazar-com-microservices_default Created 
+ Container bazar-catalog-2 Creating 
+ Container bazar-order-2 Creating 
+ Container bazar-catalog-2 Created 
+ Container bazar-catalog-1 Creating 
+ Container bazar-order-2 Created 
+ Container bazar-catalog-1 Created 
+ Container bazar-order-1 Creating 
+ Container bazar-order-1 Created 
+ Container bazar-frontend Creating 
+ Container bazar-frontend Created 
+ Container bazar-replica-sync Creating 
+ Container bazar-replica-sync Created 
+ Container bazar-order-2 Starting 
+ Container bazar-catalog-2 Starting 
+ Container bazar-order-2 Started 
+ Container bazar-catalog-2 Started 
+ Container bazar-catalog-1 Starting 
+ Container bazar-catalog-1 Started 
+ Container bazar-order-1 Starting 
+ Container bazar-order-1 Started 
+ Container bazar-frontend Starting 
+ Container bazar-frontend Started 
+ Container bazar-replica-sync Starting 
+ Container bazar-replica-sync Started 
+
+$ docker compose -f docker-compose.yml -f docker-compose.measure.yml ps
+NAME              IMAGE                                      COMMAND                  SERVICE            CREATED         STATUS         PORTS
+bazar-catalog-1   bazar-catalog                              "dotnet CatalogServi…"   catalog-1          4 seconds ago   Up 3 seconds   127.0.0.1:5002->8080/tcp
+bazar-catalog-2   bazar-catalog                              "dotnet CatalogServi…"   catalog-2          4 seconds ago   Up 3 seconds   127.0.0.1:5003->8080/tcp
+bazar-frontend    bazar-com-microservices-frontend-service   "dotnet FrontendServ…"   frontend-service   4 seconds ago   Up 2 seconds   0.0.0.0:5001->8080/tcp, [::]:5001->8080/tcp
+bazar-order-1     bazar-order                                "dotnet OrderService…"   order-1            4 seconds ago   Up 3 seconds   8080/tcp
+bazar-order-2     bazar-order                                "dotnet OrderService…"   order-2            4 seconds ago   Up 3 seconds   8080/tcp
+
+## 2. Load balancing: requests alternate between the replicas
+{"orderId":1,"bookId":4,"title":"Cooking for the Impatient Undergrad","price":45,"status":"Completed"}
+{"orderId":2,"bookId":4,"title":"Cooking for the Impatient Undergrad","price":45,"status":"Completed"}
+--- frontend log (which replica handled each request)
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:1
+CatalogService replica http://catalog-1:8080/ handled GET /info/1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache HIT for info:1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:2
+CatalogService replica http://catalog-2:8080/ handled GET /info/2
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:3
+CatalogService replica http://catalog-1:8080/ handled GET /info/3
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:4
+CatalogService replica http://catalog-2:8080/ handled GET /info/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 384f3f1c-2042-4613-b401-01170d57b1e1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 384f3f1c-2042-4613-b401-01170d57b1e1; 0 writes still active
+OrderService replica http://order-1:8080/ handled POST /purchase/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 26a85573-14c8-4898-add8-006bd23a3dcb
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 26a85573-14c8-4898-add8-006bd23a3dcb; 0 writes still active
+OrderService replica http://order-2:8080/ handled POST /purchase/4
+
+## 3. Caching: the second read of a book is served from the cache
+{"title":"How to finish Project 3 on time","quantity":10,"price":45}
+{"title":"How to finish Project 3 on time","quantity":10,"price":45}
+--- frontend log
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 384f3f1c-2042-4613-b401-01170d57b1e1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 384f3f1c-2042-4613-b401-01170d57b1e1; 0 writes still active
+OrderService replica http://order-1:8080/ handled POST /purchase/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 26a85573-14c8-4898-add8-006bd23a3dcb
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 26a85573-14c8-4898-add8-006bd23a3dcb; 0 writes still active
+OrderService replica http://order-2:8080/ handled POST /purchase/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:5
+CatalogService replica http://catalog-1:8080/ handled GET /info/5
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache HIT for info:5
+
+## 4. Cache consistency: an update invalidates the cached entry before the write
+before:
+{"title":"How to finish Project 3 on time","quantity":10,"price":45}
+{"title":"How to finish Project 3 on time","quantity":10,"price":99}
+after (must show price 99):
+{"title":"How to finish Project 3 on time","quantity":10,"price":99}
+--- frontend log
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 384f3f1c-2042-4613-b401-01170d57b1e1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 384f3f1c-2042-4613-b401-01170d57b1e1; 0 writes still active
+OrderService replica http://order-1:8080/ handled POST /purchase/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 26a85573-14c8-4898-add8-006bd23a3dcb
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 26a85573-14c8-4898-add8-006bd23a3dcb; 0 writes still active
+OrderService replica http://order-2:8080/ handled POST /purchase/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:5
+CatalogService replica http://catalog-1:8080/ handled GET /info/5
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache HIT for info:5
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache HIT for info:5
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 5, operation a2baabe2-293a-4b5f-ab9c-c629a5d28c6f
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 5, operation a2baabe2-293a-4b5f-ab9c-c629a5d28c6f; 0 writes still active
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:5
+CatalogService replica http://catalog-2:8080/ handled GET /info/5
+--- catalog replicas hold the same row
+{"title":"How to finish Project 3 on time","quantity":10,"price":99}
+{"title":"How to finish Project 3 on time","quantity":10,"price":99}
+
+## 5. Failover: stop Catalog replica 1, reads keep working through replica 2
+ Container bazar-catalog-1 Stopping 
+ Container bazar-catalog-1 Stopped 
+GET /info/1 -> HTTP 200
+GET /info/2 -> HTTP 200
+GET /info/3 -> HTTP 200
+ Container bazar-catalog-1 Starting 
+ Container bazar-catalog-1 Started 
+
+## 6. Measurements (details in docs/performance.md)
+bench: wrote docs/results/cache-on.json
+ Container bazar-frontend Recreate 
+ Container bazar-frontend Recreated 
+ Container bazar-frontend Starting 
+ Container bazar-frontend Started 
+bench: wrote docs/results/cache-off.json
+ Container bazar-frontend Recreate 
+ Container bazar-frontend Recreated 
+ Container bazar-frontend Starting 
+ Container bazar-frontend Started 
+consistency: wrote docs/results/consistency.json
+# Lab 2 performance results
+
+Generated by `scripts/measure.py` against the Compose stack (frontend with cache, 2 Catalog + 2 Order replicas). Times are
+client-observed milliseconds on one machine, so absolute values depend on the host; compare rows with each other.
+
+## 1. Response time with and without the cache
+
+| Operation | Requests | Mean (ms) | Median (ms) | p95 (ms) | Min (ms) | Max (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Query, cache ON | 300 | 1.00 | 0.81 | 1.76 | 0.55 | 26.97 |
+| Query, cache OFF | 300 | 2.39 | 2.17 | 3.40 | 1.49 | 27.74 |
+| Buy, cache ON | 6 | 68.04 | 67.44 | 77.72 | 60.87 | 77.72 |
+| Buy, cache OFF | 6 | 70.25 | 69.21 | 82.76 | 58.62 | 82.76 |
+
+Queries are a fixed random mix of `/info/1..7` and two `/search` topics. Caching changed the mean query time from
+2.39 ms to 1.00 ms (58% lower; 2.4x faster). Buy requests are
+writes, so they are never served from the cache and should be about the same in both runs.
+
+![Mean response time](performance-response-time.svg)
+
+## 2. Cache consistency and its overhead
+
+Each round caches book 1, updates its price on Catalog replica 1, then reads it again through the frontend.
+
+| Operation | Requests | Mean (ms) | Median (ms) | p95 (ms) | Min (ms) | Max (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Query, cache hit | 30 | 1.39 | 1.06 | 1.87 | 0.78 | 9.51 |
+| Query, first read after an update (cache miss) | 30 | 2.83 | 2.70 | 3.94 | 2.24 | 4.79 |
+| Query, hit again after repopulation | 30 | 1.18 | 1.15 | 1.51 | 0.94 | 1.81 |
+| Catalog update (includes invalidate, write, replicate) | 30 | 31.14 | 31.03 | 36.28 | 26.56 | 40.34 |
+| Frontend invalidate call alone | 30 | 1.12 | 1.14 | 1.35 | 0.73 | 1.37 |
+| Frontend complete call alone | 30 | 1.09 | 1.07 | 1.44 | 0.80 | 1.53 |
+
+| Check | Result |
+| --- | --- |
+| Stale reads (update, purchase and secondary-forwarded update tests) | 0 |
+| Catalog replicas disagreeing after a write | 0 |
+
+* A cache miss after an update costs 2.83 ms against 1.39 ms for a hit, an extra
+  1.44 ms. That is one Catalog round trip.
+* Invalidation adds about 2.21 ms (invalidate plus complete) to each write, because Catalog waits for the
+  frontend's acknowledgement before it changes its database.
+* The frontend clears every cached entry on a write, not only the changed book, so the next read of any book is a miss.
+
+![Consistency operations](performance-consistency.svg)
+
+ Container bazar-replica-sync Stopping 
+ Container bazar-replica-sync Stopped 
+ Container bazar-replica-sync Removing 
+ Container bazar-replica-sync Removed 
+ Container bazar-frontend Stopping 
+ Container bazar-frontend Stopped 
+ Container bazar-frontend Removing 
+ Container bazar-frontend Removed 
+ Container bazar-order-1 Stopping 
+ Container bazar-order-1 Stopped 
+ Container bazar-order-1 Removing 
+ Container bazar-order-1 Removed 
+ Container bazar-order-2 Stopping 
+ Container bazar-catalog-1 Stopping 
+ Container bazar-catalog-1 Stopped 
+ Container bazar-catalog-1 Removing 
+ Container bazar-catalog-1 Removed 
+ Container bazar-catalog-2 Stopping 
+ Container bazar-order-2 Stopped 
+ Container bazar-order-2 Removing 
+ Container bazar-order-2 Removed 
+ Container bazar-catalog-2 Stopped 
+ Container bazar-catalog-2 Removing 
+ Container bazar-catalog-2 Removed 
+ Volume bazar-com-microservices_order-1-data Removing 
+ Volume bazar-com-microservices_catalog-2-data Removing 
+ Network bazar-com-microservices_default Removing 
+ Volume bazar-com-microservices_order-2-data Removing 
+ Volume bazar-com-microservices_catalog-1-data Removing 
+ Volume bazar-com-microservices_order-1-data Removed 
+ Volume bazar-com-microservices_catalog-2-data Removed 
+ Volume bazar-com-microservices_order-2-data Removed 
+ Volume bazar-com-microservices_catalog-1-data Removed 
+ Network bazar-com-microservices_default Removed 
+Done. Output saved to docs/output-lab2.txt

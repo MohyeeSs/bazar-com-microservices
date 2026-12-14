@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
 using FrontendService.Caching;
+using FrontendService.LoadBalancing;
 
 namespace FrontendService.Controllers;
 
@@ -11,12 +12,20 @@ public class FrontendController : ControllerBase
 {
     private readonly IHttpClientFactory _clients;
     private readonly CatalogReadCache _cache;
+    private readonly ReplicaBalancer _catalogReplicas;
+    private readonly ReplicaBalancer _orderReplicas;
     private readonly ILogger<FrontendController> _logger;
 
-    public FrontendController(IHttpClientFactory clients, CatalogReadCache cache, ILogger<FrontendController> logger)
+    public FrontendController(
+        IHttpClientFactory clients, CatalogReadCache cache,
+        [FromKeyedServices("catalog")] ReplicaBalancer catalogReplicas,
+        [FromKeyedServices("order")] ReplicaBalancer orderReplicas,
+        ILogger<FrontendController> logger)
     {
         _clients = clients;
         _cache = cache;
+        _catalogReplicas = catalogReplicas;
+        _orderReplicas = orderReplicas;
         _logger = logger;
     }
 
@@ -44,7 +53,9 @@ public class FrontendController : ControllerBase
         try
         {
             using var catalog = _clients.CreateClient("catalog");
-            using var response = await catalog.GetAsync(path);
+            // A cache miss goes to the next Catalog replica in round-robin order.
+            using var response = await _catalogReplicas.SendAsync(
+                catalog, replica => new HttpRequestMessage(HttpMethod.Get, new Uri(replica, path)), HttpContext.RequestAborted);
             var result = await ReadResponseAsync(response);
             return _cache.TryFinishRead(cacheKey, generation, result)
                 ? ReturnResponse(result)
@@ -76,8 +87,9 @@ public class FrontendController : ControllerBase
 
         try
         {
-            using var response = await order.PostAsync(
-                $"purchase/{id}", null);
+            using var response = await _orderReplicas.SendAsync(
+                order, replica => new HttpRequestMessage(HttpMethod.Post, new Uri(replica, $"purchase/{id}")),
+                HttpContext.RequestAborted);
 
             return ReturnResponse(await ReadResponseAsync(response));
         }
