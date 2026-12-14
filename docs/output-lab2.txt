@@ -1,0 +1,588 @@
+Bazar.com Lab 2 execution output (2026-12-14T22:20Z)
+================================================================
+
+## 1. Start two Catalog replicas, two Order replicas and the frontend
+ Container bazar-frontend Stopping 
+ Container bazar-frontend Stopped 
+ Container bazar-frontend Removing 
+ Container bazar-frontend Removed 
+ Container bazar-catalog Stopping 
+ Container bazar-order Stopping 
+ Container bazar-order Stopped 
+ Container bazar-order Removing 
+ Container bazar-catalog Stopped 
+ Container bazar-catalog Removing 
+ Container bazar-order Removed 
+ Container bazar-catalog Removed 
+ Network bazar-com-microservices_default Removing 
+ Network bazar-com-microservices_default Removed 
+ Image curlimages/curl:8.11.1 Pulling 
+ Image bazar-catalog Pulling 
+ Image bazar-order Pulling 
+ Image bazar-catalog Error pull access denied for bazar-catalog, repository does not exist or may require 'docker login'
+ Image bazar-order Error pull access denied for bazar-order, repository does not exist or may require 'docker login'
+ 4ca545ee6d5d Pulling fs layer 0B
+ 38a8310d387e Pulling fs layer 0B
+ fa22e15491be Pulling fs layer 0B
+ fa22e15491be Downloading 2.097MB
+ 4ca545ee6d5d Download complete 0B
+ fa22e15491be Downloading 4.194MB
+ fa22e15491be Download complete 0B
+ 38a8310d387e Downloading 2.097MB
+ 38a8310d387e Download complete 0B
+ 38a8310d387e Extracting 1B
+ fa22e15491be Extracting 1B
+ 38a8310d387e Pull complete 0B
+ 4ca545ee6d5d Pull complete 0B
+ fa22e15491be Pull complete 0B
+ Image curlimages/curl:8.11.1 Pulled 
+ Image bazar-order Building 
+ Image bazar-com-microservices-frontend-service Building 
+ Image bazar-catalog Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.60kB done
+#1 DONE 0.0s
+
+#2 [catalog-2 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 441B done
+#2 DONE 0.0s
+
+#3 [frontend-service internal] load build definition from Dockerfile
+#3 transferring dockerfile: 445B done
+#3 DONE 0.0s
+
+#4 [order-2 internal] load build definition from Dockerfile
+#4 transferring dockerfile: 433B done
+#4 DONE 0.0s
+
+#5 [order-2 internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#5 DONE 1.0s
+
+#6 [order-2 internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#6 DONE 1.1s
+
+#7 [catalog-2 internal] load .dockerignore
+#7 transferring context: 61B done
+#7 DONE 0.0s
+
+#8 [frontend-service internal] load .dockerignore
+#8 transferring context: 50B done
+#8 DONE 0.0s
+
+#9 [order-2 internal] load .dockerignore
+#9 transferring context: 61B done
+#9 DONE 0.0s
+
+#10 [frontend-service internal] load build context
+#10 transferring context: 16.18kB 0.0s done
+#10 DONE 0.0s
+
+#11 [order-2 internal] load build context
+#11 transferring context: 31.02kB 0.0s done
+#11 DONE 0.0s
+
+#12 [catalog-2 final 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:db6fcdd710c211641d62440426fc18c60a374901a3d50a9861efb033d09dfd5c
+#12 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:db6fcdd710c211641d62440426fc18c60a374901a3d50a9861efb033d09dfd5c 0.0s done
+#12 ...
+
+#13 [catalog-2 internal] load build context
+#13 transferring context: 43.54kB 0.0s done
+#13 DONE 0.1s
+
+#12 [frontend-service final 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:db6fcdd710c211641d62440426fc18c60a374901a3d50a9861efb033d09dfd5c
+#12 sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 0B / 13.13MB 0.2s
+#12 sha256:58e8475d603e1f482342b678e0bc87f9fcedbe37fdf52b79521f4fccbdeba98d 0B / 154B 0.2s
+#12 sha256:7a3c1a9aa7f3d74aad50f9c557a4df2479c85c53e243f1c31745cc0e3bd08a37 0B / 3.62kB 0.2s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 0B / 37.60MB 0.2s
+#12 sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 1.05MB / 13.13MB 0.6s
+#12 sha256:58e8475d603e1f482342b678e0bc87f9fcedbe37fdf52b79521f4fccbdeba98d 154B / 154B 0.5s done
+#12 sha256:7a3c1a9aa7f3d74aad50f9c557a4df2479c85c53e243f1c31745cc0e3bd08a37 3.62kB / 3.62kB 0.5s done
+#12 sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 2.10MB / 13.13MB 0.8s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 0B / 17.13MB 0.2s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 0B / 29.80MB 0.2s
+#12 sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 5.24MB / 13.13MB 0.9s
+#12 sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 8.39MB / 13.13MB 1.1s
+#12 sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 10.49MB / 13.13MB 1.2s
+#12 sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 13.13MB / 13.13MB 1.4s done
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 2.10MB / 37.60MB 1.4s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 1.05MB / 17.13MB 0.9s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 4.19MB / 37.60MB 1.8s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 2.10MB / 17.13MB 1.4s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 2.10MB / 29.80MB 1.4s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 3.15MB / 17.13MB 1.7s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 6.29MB / 37.60MB 2.3s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 4.19MB / 17.13MB 2.1s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 8.39MB / 37.60MB 2.9s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 5.24MB / 17.13MB 2.4s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 4.19MB / 29.80MB 2.4s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 6.29MB / 17.13MB 2.9s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 10.49MB / 37.60MB 3.5s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 7.34MB / 17.13MB 3.2s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 8.39MB / 17.13MB 3.5s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 6.29MB / 29.80MB 3.5s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 12.58MB / 37.60MB 4.1s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 9.44MB / 17.13MB 3.8s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 14.68MB / 37.60MB 4.7s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 10.49MB / 17.13MB 4.2s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 8.39MB / 29.80MB 4.4s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 11.53MB / 17.13MB 4.5s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 16.78MB / 37.60MB 5.3s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 12.58MB / 17.13MB 4.8s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 13.63MB / 17.13MB 5.1s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 18.87MB / 37.60MB 5.7s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 14.68MB / 17.13MB 5.4s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 10.49MB / 29.80MB 5.4s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 15.73MB / 17.13MB 5.7s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 20.97MB / 37.60MB 6.3s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 16.78MB / 17.13MB 5.9s
+#12 sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 17.13MB / 17.13MB 6.0s done
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 12.58MB / 29.80MB 6.2s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 23.07MB / 37.60MB 6.8s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 25.17MB / 37.60MB 7.4s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 14.68MB / 29.80MB 6.9s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 27.26MB / 37.60MB 8.0s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 16.78MB / 29.80MB 7.7s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 29.36MB / 37.60MB 8.4s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 18.87MB / 29.80MB 8.3s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 31.46MB / 37.60MB 8.9s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 33.55MB / 37.60MB 9.3s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 20.97MB / 29.80MB 8.9s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 35.65MB / 37.60MB 9.8s
+#12 ...
+
+#14 [catalog-2 build 1/6] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:90e7fd8e883c907d946b623372587fbca8c4f89e10823881f38409610c907fde
+#14 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:90e7fd8e883c907d946b623372587fbca8c4f89e10823881f38409610c907fde 0.0s done
+#14 sha256:df2dbfeb7d045db67d0eef68a9737940ef174fdbc9344ecda99f024220ca909c 18.46MB / 18.46MB 1.9s done
+#14 sha256:7563ad71485ecb2f62d26f35fe66395244cecb6d38e00ff66760d8ca7c9cc6ad 534B / 534B 0.2s done
+#14 sha256:be56189a9fbfe87d329fff0e0b3debba686edf967d89dfc9c09768c20e4f42f9 18.60MB / 18.60MB 1.4s done
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 54.53MB / 197.40MB 5.0s
+#14 sha256:1bc3a22c7127a7fd1341de8d092f5c6616693d014250410408df668bf1b1a057 12.58MB / 24.50MB 3.3s
+#14 ...
+
+#12 [frontend-service final 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:db6fcdd710c211641d62440426fc18c60a374901a3d50a9861efb033d09dfd5c
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 23.07MB / 29.80MB 9.5s
+#12 sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 37.60MB / 37.60MB 10.2s done
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 25.17MB / 29.80MB 10.1s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 27.26MB / 29.80MB 10.7s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 29.36MB / 29.80MB 11.1s
+#12 sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 29.80MB / 29.80MB 11.3s done
+#12 extracting sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f
+#12 extracting sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 0.9s done
+#12 extracting sha256:cbce16e240cae5fd6ebf94f858119c452342f342053bcfba04abd09a543cdf7f 0.9s done
+#12 extracting sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333
+#12 extracting sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 0.5s done
+#12 extracting sha256:7a3c1a9aa7f3d74aad50f9c557a4df2479c85c53e243f1c31745cc0e3bd08a37
+#12 extracting sha256:d211f9b150f979a1b933eca167c1b157033ee022f43cdea3c9bece0bd4519333 0.5s done
+#12 extracting sha256:7a3c1a9aa7f3d74aad50f9c557a4df2479c85c53e243f1c31745cc0e3bd08a37 0.0s done
+#12 extracting sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4
+#12 extracting sha256:e4b57ccf4f564ea38fa42d829f8526222285d35ba3db5d59b806141a729cdff4 0.5s done
+#12 extracting sha256:58e8475d603e1f482342b678e0bc87f9fcedbe37fdf52b79521f4fccbdeba98d 0.0s done
+#12 extracting sha256:58e8475d603e1f482342b678e0bc87f9fcedbe37fdf52b79521f4fccbdeba98d 0.0s done
+#12 extracting sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 0.2s done
+#12 extracting sha256:36ae3cb04d070754e9b0d56c9216baa1cf37ca359d7d163f97d43d20db8d19dd 0.2s done
+#12 DONE 14.1s
+
+#14 [catalog-2 build 1/6] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:90e7fd8e883c907d946b623372587fbca8c4f89e10823881f38409610c907fde
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 96.47MB / 197.40MB 9.2s
+#14 sha256:1bc3a22c7127a7fd1341de8d092f5c6616693d014250410408df668bf1b1a057 24.50MB / 24.50MB 5.2s done
+#14 extracting sha256:1bc3a22c7127a7fd1341de8d092f5c6616693d014250410408df668bf1b1a057
+#14 ...
+
+#15 [order-2 final 2/3] WORKDIR /app
+#15 DONE 0.7s
+
+#14 [catalog-2 build 1/6] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:90e7fd8e883c907d946b623372587fbca8c4f89e10823881f38409610c907fde
+#14 extracting sha256:1bc3a22c7127a7fd1341de8d092f5c6616693d014250410408df668bf1b1a057 1.0s done
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 106.95MB / 197.40MB 10.2s
+#14 extracting sha256:1bc3a22c7127a7fd1341de8d092f5c6616693d014250410408df668bf1b1a057 1.0s done
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 117.44MB / 197.40MB 11.1s
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 127.93MB / 197.40MB 12.2s
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 138.41MB / 197.40MB 13.1s
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 149.95MB / 197.40MB 14.1s
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 161.48MB / 197.40MB 15.1s
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 171.97MB / 197.40MB 16.0s
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 183.50MB / 197.40MB 16.9s
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 193.99MB / 197.40MB 17.7s
+#14 sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 197.40MB / 197.40MB 18.0s done
+#14 extracting sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e
+#14 extracting sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 3.1s done
+#14 extracting sha256:be56189a9fbfe87d329fff0e0b3debba686edf967d89dfc9c09768c20e4f42f9
+#14 extracting sha256:a1a308fee2c7952d84f3e02a1c9fa6cc1356852a09abcab4928c3d55e04c0c6e 3.1s done
+#14 extracting sha256:be56189a9fbfe87d329fff0e0b3debba686edf967d89dfc9c09768c20e4f42f9 0.1s done
+#14 extracting sha256:7563ad71485ecb2f62d26f35fe66395244cecb6d38e00ff66760d8ca7c9cc6ad 0.0s done
+#14 extracting sha256:df2dbfeb7d045db67d0eef68a9737940ef174fdbc9344ecda99f024220ca909c
+#14 extracting sha256:df2dbfeb7d045db67d0eef68a9737940ef174fdbc9344ecda99f024220ca909c 0.4s done
+#14 extracting sha256:df2dbfeb7d045db67d0eef68a9737940ef174fdbc9344ecda99f024220ca909c 0.4s done
+#14 DONE 26.6s
+
+#16 [frontend-service build 2/6] WORKDIR /src
+#16 DONE 0.4s
+
+#17 [frontend-service build 3/6] COPY FrontendService.csproj .
+#17 DONE 0.0s
+
+#18 [catalog-2 build 3/6] COPY CatalogService.csproj .
+#18 DONE 0.0s
+
+#19 [order-2 build 3/6] COPY OrderService.csproj .
+#19 DONE 0.1s
+
+#20 [order-2 build 4/6] RUN dotnet restore OrderService.csproj
+#20 1.318   Determining projects to restore...
+#20 ...
+
+#21 [frontend-service build 4/6] RUN dotnet restore FrontendService.csproj
+#21 1.384   Determining projects to restore...
+#21 5.411   Restored /src/FrontendService.csproj (in 3.65 sec).
+#21 DONE 5.5s
+
+#22 [frontend-service build 5/6] COPY . .
+#22 DONE 0.0s
+
+#23 [frontend-service build 6/6] RUN dotnet publish FrontendService.csproj -c Release -o /app/publish
+#23 1.337   Determining projects to restore...
+#23 1.792   All projects are up-to-date for restore.
+#23 ...
+
+#24 [catalog-2 build 4/6] RUN dotnet restore CatalogService.csproj
+#24 1.334   Determining projects to restore...
+#24 7.636   Restored /src/CatalogService.csproj (in 5.93 sec).
+#24 DONE 7.7s
+
+#25 [catalog-2 build 5/6] COPY . .
+#25 DONE 0.0s
+
+#26 [catalog-2 build 6/6] RUN dotnet publish CatalogService.csproj -c Release -o /app/publish
+#26 ...
+
+#20 [order-2 build 4/6] RUN dotnet restore OrderService.csproj
+#20 8.553   Restored /src/OrderService.csproj (in 6.79 sec).
+#20 DONE 8.6s
+
+#27 [order-2 build 5/6] COPY . .
+#27 DONE 0.0s
+
+#28 [order-2 build 6/6] RUN dotnet publish OrderService.csproj -c Release -o /app/publish
+#28 1.072   Determining projects to restore...
+#28 1.524   All projects are up-to-date for restore.
+#28 ...
+
+#23 [frontend-service build 6/6] RUN dotnet publish FrontendService.csproj -c Release -o /app/publish
+#23 5.582   FrontendService -> /src/bin/Release/net10.0/FrontendService.dll
+#23 5.646   FrontendService -> /app/publish/
+#23 DONE 5.7s
+
+#29 [frontend-service final 3/3] COPY --from=build /app/publish .
+#29 DONE 0.0s
+
+#30 [frontend-service] exporting to image
+#30 exporting layers 0.1s done
+#30 exporting manifest sha256:335241b1c74be32ff5a561610fdb42c150db01d87f63e4ed3c1f8781142ecbd2 0.0s done
+#30 exporting config sha256:c54b27124c1351254c1a75f0973adbaafb883fce8ebcf8daf3dad5fc52b7fb84 0.0s done
+#30 exporting attestation manifest sha256:2bc016e2e7d0b890875dccd89b0a0fd4a6da71eaea6106e7aa3ad04ce176ac99 0.0s done
+#30 exporting manifest list sha256:c9f0133cf756fb3f4666054aec73112173acc97de31b1453d32f068053de33cc 0.0s done
+#30 naming to docker.io/library/bazar-com-microservices-frontend-service:latest done
+#30 unpacking to docker.io/library/bazar-com-microservices-frontend-service:latest 0.0s done
+#30 DONE 0.3s
+
+#26 [catalog-2 build 6/6] RUN dotnet publish CatalogService.csproj -c Release -o /app/publish
+#26 1.189   Determining projects to restore...
+#26 1.751   All projects are up-to-date for restore.
+#26 ...
+
+#31 [frontend-service] resolving provenance for metadata file
+#31 DONE 0.0s
+
+#28 [order-2 build 6/6] RUN dotnet publish OrderService.csproj -c Release -o /app/publish
+#28 ...
+
+#26 [catalog-2 build 6/6] RUN dotnet publish CatalogService.csproj -c Release -o /app/publish
+#26 5.651   CatalogService -> /src/bin/Release/net10.0/CatalogService.dll
+#26 5.770   CatalogService -> /app/publish/
+#26 DONE 5.9s
+
+#32 [catalog-2 final 3/3] COPY --from=build /app/publish .
+#32 DONE 0.1s
+
+#28 [order-2 build 6/6] RUN dotnet publish OrderService.csproj -c Release -o /app/publish
+#28 ...
+
+#33 [catalog-2] exporting to image
+#33 ...
+
+#28 [order-2 build 6/6] RUN dotnet publish OrderService.csproj -c Release -o /app/publish
+#28 5.456   OrderService -> /src/bin/Release/net10.0/OrderService.dll
+#28 5.534   OrderService -> /app/publish/
+#28 DONE 5.6s
+
+#34 [order-2 final 3/3] COPY --from=build /app/publish .
+#34 DONE 0.1s
+
+#33 [catalog-2] exporting to image
+#33 exporting layers 1.5s done
+#33 exporting manifest sha256:f6350d3944a72c5860ba85913dcbfa839bc70173e72aa09ea0b434c9ebf0fbbb 0.0s done
+#33 exporting config sha256:e4ec287dfacb60b231fea3c8cd38245ab4f72cd5c427a2936ca7125715ab6e06 0.0s done
+#33 exporting attestation manifest sha256:2db99be484b42f985ec704caee014d0856ff1b1450314699172c81f08b160660 0.0s done
+#33 exporting manifest list sha256:de78f5c6045a2f0a458bcf076273096fa72b5f73e1a011e57f36ae347a078ba4 0.0s done
+#33 naming to docker.io/library/bazar-catalog:latest done
+#33 unpacking to docker.io/library/bazar-catalog:latest
+#33 unpacking to docker.io/library/bazar-catalog:latest 0.2s done
+#33 DONE 1.9s
+
+#35 [catalog-2] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [order-2] exporting to image
+#36 exporting layers 1.5s done
+#36 exporting manifest sha256:fcbd35d935b7ab564c863c5575441cf98151757f864639c7cb414db7dcd4eb7a 0.0s done
+#36 exporting config sha256:15c4973494c4f1e56f3f3b998a660ccf2ae4f2964f1a7feaacbcd06d64a02874 0.0s done
+#36 exporting attestation manifest sha256:31bd5321fb78a96181bf82f176154875cefe2075e1c4720139b3435978b6564d 0.0s done
+#36 exporting manifest list sha256:c51ad8db46bc1230fd0eba24cd45ab50cdc368cc022560d8654b57920087d194 0.0s done
+#36 naming to docker.io/library/bazar-order:latest done
+#36 unpacking to docker.io/library/bazar-order:latest
+#36 unpacking to docker.io/library/bazar-order:latest 0.3s done
+#36 DONE 1.9s
+
+#37 [order-2] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image bazar-catalog Built 
+ Image bazar-order Built 
+ Image bazar-com-microservices-frontend-service Built 
+ Volume bazar-com-microservices_catalog-2-data Creating 
+ Volume bazar-com-microservices_catalog-2-data Creating 
+ Volume bazar-com-microservices_order-1-data Creating 
+ Network bazar-com-microservices_default Creating 
+ Volume bazar-com-microservices_order-2-data Creating 
+ Volume bazar-com-microservices_order-2-data Creating 
+ Volume bazar-com-microservices_catalog-1-data Creating 
+ Volume bazar-com-microservices_catalog-1-data Creating 
+ Network bazar-com-microservices_default Creating 
+ Volume bazar-com-microservices_order-1-data Creating 
+ Volume bazar-com-microservices_catalog-2-data Created 
+ Volume bazar-com-microservices_catalog-2-data Created 
+ Volume bazar-com-microservices_order-1-data Created 
+ Volume bazar-com-microservices_order-1-data Created 
+ Volume bazar-com-microservices_catalog-1-data Created 
+ Volume bazar-com-microservices_catalog-1-data Created 
+ Volume bazar-com-microservices_order-2-data Created 
+ Volume bazar-com-microservices_order-2-data Created 
+ Network bazar-com-microservices_default Created 
+ Network bazar-com-microservices_default Created 
+ Container bazar-catalog-2 Creating 
+ Container bazar-order-2 Creating 
+ Container bazar-order-2 Created 
+ Container bazar-catalog-2 Created 
+ Container bazar-catalog-1 Creating 
+ Container bazar-catalog-1 Created 
+ Container bazar-order-1 Creating 
+ Container bazar-order-1 Created 
+ Container bazar-frontend Creating 
+ Container bazar-frontend Created 
+ Container bazar-replica-sync Creating 
+ Container bazar-replica-sync Created 
+ Container bazar-order-2 Starting 
+ Container bazar-catalog-2 Starting 
+ Container bazar-order-2 Started 
+ Container bazar-catalog-2 Started 
+ Container bazar-catalog-1 Starting 
+ Container bazar-catalog-1 Started 
+ Container bazar-order-1 Starting 
+ Container bazar-order-1 Started 
+ Container bazar-frontend Starting 
+ Container bazar-frontend Started 
+ Container bazar-replica-sync Starting 
+ Container bazar-replica-sync Started 
+
+$ docker compose -f docker-compose.yml -f docker-compose.measure.yml ps
+NAME              IMAGE                                      COMMAND                  SERVICE            CREATED         STATUS         PORTS
+bazar-catalog-1   bazar-catalog                              "dotnet CatalogServi…"   catalog-1          4 seconds ago   Up 3 seconds   127.0.0.1:5002->8080/tcp
+bazar-catalog-2   bazar-catalog                              "dotnet CatalogServi…"   catalog-2          5 seconds ago   Up 3 seconds   127.0.0.1:5003->8080/tcp
+bazar-frontend    bazar-com-microservices-frontend-service   "dotnet FrontendServ…"   frontend-service   4 seconds ago   Up 2 seconds   0.0.0.0:5001->8080/tcp, [::]:5001->8080/tcp
+bazar-order-1     bazar-order                                "dotnet OrderService…"   order-1            4 seconds ago   Up 2 seconds   8080/tcp
+bazar-order-2     bazar-order                                "dotnet OrderService…"   order-2            5 seconds ago   Up 3 seconds   8080/tcp
+
+## 2. Load balancing: requests alternate between the replicas
+{"orderId":1,"bookId":4,"title":"Cooking for the Impatient Undergrad","price":45,"status":"Completed"}
+{"orderId":2,"bookId":4,"title":"Cooking for the Impatient Undergrad","price":45,"status":"Completed"}
+--- frontend log (which replica handled each request)
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:1
+CatalogService replica http://catalog-1:8080/ handled GET /info/1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache HIT for info:1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:2
+CatalogService replica http://catalog-2:8080/ handled GET /info/2
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:3
+CatalogService replica http://catalog-1:8080/ handled GET /info/3
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:4
+CatalogService replica http://catalog-2:8080/ handled GET /info/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 3341facd-57e3-4dcc-ad3c-fcf08860e9cb
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 3341facd-57e3-4dcc-ad3c-fcf08860e9cb; 0 writes still active
+OrderService replica http://order-1:8080/ handled POST /purchase/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 46de7c4e-9fb0-4f94-b062-fd54f81076fc
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 46de7c4e-9fb0-4f94-b062-fd54f81076fc; 0 writes still active
+OrderService replica http://order-2:8080/ handled POST /purchase/4
+
+## 3. Caching: the second read of a book is served from the cache
+{"title":"How to finish Project 3 on time","quantity":10,"price":45}
+{"title":"How to finish Project 3 on time","quantity":10,"price":45}
+--- frontend log
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:1
+CatalogService replica http://catalog-1:8080/ handled GET /info/1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache HIT for info:1
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:2
+CatalogService replica http://catalog-2:8080/ handled GET /info/2
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:3
+CatalogService replica http://catalog-1:8080/ handled GET /info/3
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:4
+CatalogService replica http://catalog-2:8080/ handled GET /info/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 3341facd-57e3-4dcc-ad3c-fcf08860e9cb
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 3341facd-57e3-4dcc-ad3c-fcf08860e9cb; 0 writes still active
+OrderService replica http://order-1:8080/ handled POST /purchase/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 4, operation 46de7c4e-9fb0-4f94-b062-fd54f81076fc
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 4, operation 46de7c4e-9fb0-4f94-b062-fd54f81076fc; 0 writes still active
+OrderService replica http://order-2:8080/ handled POST /purchase/4
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:5
+CatalogService replica http://catalog-1:8080/ handled GET /info/5
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache HIT for info:5
+
+## 4. Cache consistency: an update invalidates the cached entry before the write
+before:
+{"title":"How to finish Project 3 on time","quantity":10,"price":45}
+{"title":"How to finish Project 3 on time","quantity":10,"price":99}
+after (must show price 99):
+{"title":"How to finish Project 3 on time","quantity":10,"price":99}
+--- frontend log
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache HIT for info:5
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation received for book 5, operation a4d284dd-015b-4fef-9b88-355971f4e6ed
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache invalidation completed for book 5, operation a4d284dd-015b-4fef-9b88-355971f4e6ed; 0 writes still active
+info: FrontendService.Caching.CatalogReadCache[0]
+Cache MISS for info:5
+CatalogService replica http://catalog-2:8080/ handled GET /info/5
+--- catalog replicas hold the same row
+{"title":"How to finish Project 3 on time","quantity":10,"price":99}
+{"title":"How to finish Project 3 on time","quantity":10,"price":99}
+
+## 5. Failover: stop Catalog replica 1, reads keep working through replica 2
+ Container bazar-catalog-1 Stopping 
+ Container bazar-catalog-1 Stopped 
+GET /info/1 -> HTTP 503
+GET /info/2 -> HTTP 200
+GET /info/3 -> HTTP 503
+ Container bazar-catalog-1 Starting 
+ Container bazar-catalog-1 Started 
+
+## 6. Measurements (details in docs/performance.md)
+bench: wrote docs/results/cache-on.json
+ Container bazar-frontend Recreate 
+ Container bazar-frontend Recreated 
+ Container bazar-frontend Starting 
+ Container bazar-frontend Started 
+bench: wrote docs/results/cache-off.json
+ Container bazar-frontend Recreate 
+ Container bazar-frontend Recreated 
+ Container bazar-frontend Starting 
+ Container bazar-frontend Started 
+consistency: wrote docs/results/consistency.json
+# Lab 2 performance results
+
+Generated by `scripts/measure.py` against the Compose stack (frontend with cache, 2 Catalog + 2 Order replicas). Times are
+client-observed milliseconds on one machine, so absolute values depend on the host; compare rows with each other.
+
+## 1. Response time with and without the cache
+
+| Operation | Requests | Mean (ms) | Median (ms) | p95 (ms) | Min (ms) | Max (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Query, cache ON | 300 | 0.78 | 0.57 | 1.02 | 0.48 | 21.85 |
+| Query, cache OFF | 300 | 2.40 | 2.18 | 3.35 | 1.56 | 23.91 |
+| Buy, cache ON | 6 | 62.21 | 61.96 | 72.60 | 54.62 | 72.60 |
+| Buy, cache OFF | 6 | 76.22 | 76.04 | 91.60 | 61.88 | 91.60 |
+
+Queries are a fixed random mix of `/info/1..7` and two `/search` topics. Caching changed the mean query time from
+2.40 ms to 0.78 ms (67% lower; 3.1x faster). Buy requests are
+writes, so they are never served from the cache and should be about the same in both runs.
+
+![Mean response time](performance-response-time.svg)
+
+## 2. Cache consistency and its overhead
+
+Each round caches book 1, updates its price on Catalog replica 1, then reads it again through the frontend.
+
+| Operation | Requests | Mean (ms) | Median (ms) | p95 (ms) | Min (ms) | Max (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Query, cache hit | 30 | 1.11 | 1.10 | 1.57 | 0.79 | 1.61 |
+| Query, first read after an update (cache miss) | 30 | 2.74 | 2.71 | 3.35 | 2.32 | 3.36 |
+| Query, hit again after repopulation | 30 | 1.15 | 1.13 | 1.44 | 0.93 | 1.46 |
+| Catalog update (includes invalidate, write, replicate) | 30 | 31.39 | 31.10 | 35.54 | 27.27 | 38.39 |
+| Frontend invalidate call alone | 30 | 0.63 | 0.59 | 0.88 | 0.52 | 0.98 |
+| Frontend complete call alone | 30 | 0.73 | 0.59 | 0.78 | 0.51 | 4.49 |
+
+| Check | Result |
+| --- | --- |
+| Stale reads (update, purchase and secondary-forwarded update tests) | 0 |
+| Catalog replicas disagreeing after a write | 0 |
+
+* A cache miss after an update costs 2.74 ms against 1.11 ms for a hit, an extra
+  1.62 ms. That is one Catalog round trip.
+* Invalidation adds about 1.35 ms (invalidate plus complete) to each write, because Catalog waits for the
+  frontend's acknowledgement before it changes its database.
+* The frontend clears every cached entry on a write, not only the changed book, so the next read of any book is a miss.
+
+![Consistency operations](performance-consistency.svg)
+
+ Container bazar-replica-sync Stopping 
+ Container bazar-replica-sync Stopped 
+ Container bazar-replica-sync Removing 
+ Container bazar-replica-sync Removed 
+ Container bazar-frontend Stopping 
+ Container bazar-frontend Stopped 
+ Container bazar-frontend Removing 
+ Container bazar-frontend Removed 
+ Container bazar-order-1 Stopping 
+ Container bazar-order-1 Stopped 
+ Container bazar-order-1 Removing 
+ Container bazar-order-1 Removed 
+ Container bazar-order-2 Stopping 
+ Container bazar-catalog-1 Stopping 
+ Container bazar-order-2 Stopped 
+ Container bazar-order-2 Removing 
+ Container bazar-order-2 Removed 
+ Container bazar-catalog-1 Stopped 
+ Container bazar-catalog-1 Removing 
+ Container bazar-catalog-1 Removed 
+ Container bazar-catalog-2 Stopping 
+ Container bazar-catalog-2 Stopped 
+ Container bazar-catalog-2 Removing 
+ Container bazar-catalog-2 Removed 
+ Network bazar-com-microservices_default Removing 
+ Volume bazar-com-microservices_order-1-data Removing 
+ Volume bazar-com-microservices_order-2-data Removing 
+ Volume bazar-com-microservices_catalog-2-data Removing 
+ Volume bazar-com-microservices_catalog-1-data Removing 
+ Volume bazar-com-microservices_order-1-data Removed 
+ Volume bazar-com-microservices_order-2-data Removed 
+ Volume bazar-com-microservices_catalog-1-data Removed 
+ Volume bazar-com-microservices_catalog-2-data Removed 
+ Network bazar-com-microservices_default Removed 
+Done. Output saved to docs/output-lab2.txt
