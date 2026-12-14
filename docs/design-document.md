@@ -1,5 +1,7 @@
 # Bazar.com Lab 1 Design
 
+> Lab 2 (replication and caching) is described in [design-document-lab2.md](design-document-lab2.md).
+
 ## Overview and architecture
 
 Bazar.com supports topic search, book details, price and stock updates, and ordering a single copy. For example, a client searches for books on distributed systems, selects a book by ID, and places an order. Catalog tracks the available copies. Order records the purchase result. A separate frontend exposes the client-facing HTTP endpoints.
